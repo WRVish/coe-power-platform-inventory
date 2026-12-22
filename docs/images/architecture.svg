@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 615" width="1200" height="615" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker>
+    <style>
+      .zone{fill:#f8fafc;stroke:#cbd5e1;stroke-width:1.5}
+      .zt{font-size:15px;font-weight:600;fill:#334155}
+      .box{fill:#fff;stroke:#94a3b8;stroke-width:1.5;rx:10}
+      .key{fill:#eff6ff;stroke:#2563eb;stroke-width:1.8}
+      .t{font-size:15px;font-weight:600;fill:#0f172a}
+      .s{font-size:12.5px;fill:#475569}
+      .l{stroke:#475569;stroke-width:1.6;fill:none;marker-end:url(#a)}
+      .lt{font-size:12px;fill:#334155}
+    </style>
+  </defs>
+  <rect width="1200" height="615" fill="#ffffff"/>
+  <text x="40" y="44" font-size="22" font-weight="700" fill="#0f172a">CoE Power Platform Inventory: architecture</text>
+  <text x="40" y="68" font-size="13.5" fill="#475569">A Global Reader account reads the tenant; one app identity writes only the inventory tables.</text>
+
+  <!-- Entra -->
+  <rect class="zone" x="30" y="95" width="300" height="500" rx="14"/>
+  <text class="zt" x="50" y="122">Microsoft Entra ID</text>
+  <rect class="box" x="50" y="140" width="260" height="92" rx="10"/>
+  <text class="t" x="66" y="168">Service account</text>
+  <text class="s" x="66" y="190">Global Reader role only</text>
+  <text class="s" x="66" y="208">signs in the 2 read connections</text>
+  <rect class="box" x="50" y="262" width="260" height="92" rx="10"/>
+  <text class="t" x="66" y="290">Sync app registration</text>
+  <text class="s" x="66" y="312">no API permissions</text>
+  <text class="s" x="66" y="330">its Dataverse application user</text>
+  <text class="s" x="66" y="347">writes only the inventory tables</text>
+  <rect class="box" x="50" y="384" width="260" height="92" rx="10"/>
+  <text class="t" x="66" y="412">Entra groups (optional)</text>
+  <text class="s" x="66" y="434">main admins + one per</text>
+  <text class="s" x="66" y="452">business unit</text>
+
+  <!-- Power Platform sources -->
+  <rect class="zone" x="370" y="95" width="300" height="500" rx="14"/>
+  <text class="zt" x="390" y="122">Power Platform (sources)</text>
+  <rect class="box key" x="390" y="140" width="260" height="110" rx="10"/>
+  <text class="t" x="406" y="168">Power Platform inventory API</text>
+  <text class="s" x="406" y="190">Power Platform for Admins V2</text>
+  <text class="s" x="406" y="208">"Query resources": apps, flows,</text>
+  <text class="s" x="406" y="226">agents, sites, environments</text>
+  <rect class="box" x="390" y="276" width="260" height="88" rx="10"/>
+  <text class="t" x="406" y="304">Office 365 Users</text>
+  <text class="s" x="406" y="326">owner and maker names</text>
+  <rect class="box" x="390" y="390" width="260" height="110" rx="10"/>
+  <text class="t" x="406" y="418">Other environments</text>
+  <text class="s" x="406" y="440">nothing installed, no extra access:</text>
+  <text class="s" x="406" y="458">the inventory API covers every</text>
+  <text class="s" x="406" y="476">environment in the tenant</text>
+
+  <!-- Inventory environment -->
+  <rect class="zone" x="710" y="95" width="460" height="500" rx="14"/>
+  <text class="zt" x="730" y="122">Inventory environment (Dataverse)</text>
+  <rect class="box key" x="730" y="140" width="420" height="126" rx="10"/>
+  <text class="t" x="746" y="168">Scheduled sync flows</text>
+  <text class="s" x="746" y="190">Environments, then one flow per type</text>
+  <text class="s" x="746" y="208">writes only changes · pages without row limits</text>
+  <text class="s" x="746" y="226">never deletes: marks "Not found" with a safety check</text>
+  <text class="s" x="746" y="244">records every run in Sync history</text>
+  <rect class="box" x="730" y="292" width="420" height="104" rx="10"/>
+  <text class="t" x="746" y="320">Inventory tables (one per type)</text>
+  <text class="s" x="746" y="342">environments, apps, flows, agents, sites, connectors,</text>
+  <text class="s" x="746" y="360">people, sync runs</text>
+  <text class="s" x="746" y="378">rows owned by the environment's business unit</text>
+  <rect class="box key" x="730" y="422" width="420" height="154" rx="10"/>
+  <text class="t" x="746" y="450">"PP Inventory" model-driven app</text>
+  <text class="s" x="746" y="472">overview dashboard · environment pages · ready-made views</text>
+  <text class="s" x="746" y="490">read-only forms · Export to Excel for main admins</text>
+  <text class="s" x="746" y="516">Main admins (root BU): see everything</text>
+  <text class="s" x="746" y="534">BU readers: only their business unit's environments</text>
+  <text class="s" x="746" y="552">and the items in them</text>
+
+  <!-- arrows -->
+  <path class="l" d="M310,190 L388,190"/>
+  <text class="lt" x="320" y="182">signs in</text>
+  <path stroke="#475569" stroke-width="1.6" fill="none" d="M350,190 L350,320"/>
+  <path class="l" d="M350,320 L388,320"/>
+  <path class="l" d="M650,195 L728,195"/>
+  <path stroke="#475569" stroke-width="1.6" fill="none" d="M650,320 L690,320 L690,230"/>
+  <path class="l" d="M690,230 L728,230"/>
+  <text class="lt" x="656" y="186">reads</text>
+  <path class="l" d="M940,266 L940,290"/>
+  <text class="lt" x="948" y="283">writes (no delete)</text>
+  <path class="l" d="M940,396 L940,420"/>
+</svg>

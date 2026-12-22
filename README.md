@@ -1,0 +1,276 @@
+# CoE Power Platform Inventory
+
+**A free, read-only Power Platform inventory for your whole tenant: every environment, Power App, Power Automate flow and Copilot Studio agent, synced nightly into Dataverse and shown in a model-driven app with business-unit security. Needs only the Global Reader role.**
+
+**Version 1.0.5.0** · [Download](#what-you-need) · [Before you import](#before-you-import) · [Install](#install) · [Business-unit views](docs/ROLE-BASED-ACCESS.md) · [Troubleshooting](#troubleshooting) · [FAQ](#faq)
+
+**Part of a Power Platform governance set by the same author:**
+
+| Repository | What it does |
+|---|---|
+| **CoE Power Platform Inventory** (this repo) | *Know what you have:* tenant-wide inventory of environments, apps, flows and agents, with owners, connectors and unused items |
+| [Power Platform Pipelines Governance Kit](https://github.com/WRVish/power-platform-pipelines-governance-kit) | *Control how it moves:* approved, audited deployments from Sandbox to Production with Power Platform pipelines |
+
+A small, read-only **Power Platform inventory** for your tenant: environments, canvas, code and model-driven apps, cloud and agent flows, Copilot Studio agents, Power Pages sites and the connector catalogue, synced every night into Dataverse and shown in a model-driven app with **business-unit security**.
+
+- It needs **no Global Admin or Power Platform Admin role**: the inventory is read by a service account with only **Global Reader**.
+- It installs **entirely in the portals**: import one solution, then a few clicks in the Power Platform admin center. No scripts, no PowerShell, no custom connector.
+
+> **Note:** this solution has been tested in a small demo tenant (11 environments, about 200 items), including a full portal-only install into a new environment. It is designed for large tenants (no row limits, paged reads, writes only changes), but it **has not been tested with a large tenant**. Try it in a test environment first.
+
+> Community project, **not affiliated with or supported by Microsoft**. It is not the Microsoft CoE Starter Kit.
+
+![Power Platform inventory dashboard: overview of environments, apps, flows and Copilot Studio agents in a model-driven app](docs/images/overview.jpg)
+
+## What you get
+
+| Area | Details |
+|---|---|
+| Inventory | One Dataverse table per type, so each type keeps its own fields: environments, canvas apps, code apps, model-driven apps, cloud flows, agent flows, Copilot Studio agents, Power Pages sites, connectors. |
+| Details | Owner, creator and last modifier names; created, modified and last-used dates; connectors and the operations each item uses; premium and deprecated connectors; raw HTTP calls; quarantine state; agent channels, tools, MCP servers and maker-credential tools. |
+| App | Model-driven app "PP Inventory": an overview dashboard, environment pages with a tab per item type, ready-made views (unused for 90+ days, premium connectors, quarantined, MCP, maker credentials, not found), sync history. Read-only. |
+| Security | Main admins see everything. Users in a business unit see only the environments mapped to their business unit and the items in them. |
+
+## How it works
+
+![Architecture: Entra identities, Power Platform sources, inventory environment](docs/images/architecture.svg)
+
+1. The flows read the tenant inventory with the Microsoft connector **Power Platform for Admins V2** ("Query resources"), signed in as the Global Reader service account. People names come from **Office 365 Users**, signed in as the same account.
+2. They write the data into Dataverse through **one app registration**: a Dataverse application user whose role can write only the inventory tables.
+3. People open the **PP Inventory** app. Dataverse security decides what each person sees.
+
+Flows (all in the solution, scheduled, times in UTC):
+
+| Flow | When | What it does |
+|---|---|---|
+| PPINV - Sync Environments | 18:00 | Environments, item counts per type, connector catalogue, people names, environment-to-BU mapping. |
+| PPINV - Sync Canvas Apps, Code Apps, Model-driven Apps, Cloud Flows, Agent Flows, Agents, Power Pages Sites | 18:30 | One flow per type. Each waits for that night's environment sync, then syncs its type. If the environment sync failed, it records **Skipped** instead of writing against old data. |
+
+Every flow:
+- **writes only changes**: it fingerprints each item and skips unchanged rows; once a week (Sunday by default) it rewrites everything as a safety net;
+- **has no row limit**: it reads Dataverse and the inventory page by page;
+- **marks missing items "Not found" instead of deleting them**, and only when the inventory read looks complete (by default at least 80% of the known items came back), so a partial read never marks half the tenant as gone;
+- **records each run** in Sync history with its type, status (Succeeded, Partial, Skipped or Failed), counts and a link to the flow run. Failures are kept in Dataverse; there is no email alert yet (planned add-on).
+
+## Screenshots
+
+Names in the screenshots are replaced with sample names.
+
+| Environment list, with business unit and item counts | One environment, with a tab per item type |
+|---|---|
+| ![Environment list](docs/images/environments.jpg) | ![Cloud flows of one environment](docs/images/environment-cloud-flows.jpg) |
+
+| Sync history: every run with its type, status and counts |
+|---|
+| ![Sync history](docs/images/sync-history.jpg) |
+
+## Licences
+
+| Who | Licence | Why |
+|---|---|---|
+| **Everyone who opens the app**: main admins and business-unit readers | **Power Apps Premium**, or a Power Apps per app licence, or the Power Apps pay-as-you-go meter (Azure subscription) | Model-driven apps run on Dataverse and are premium apps: every user needs premium Power Apps use rights. Microsoft 365 licences **don't** cover them. From **February 2027** Microsoft enforces this strictly: users without a qualifying licence can't open the app. |
+| The **owner of the flows** (with optional step C: the flows' designated **licensee**) | **Power Automate Premium** | The flows are scheduled (not run from an app) and use premium connectors (Dataverse, Power Platform for Admins V2), so they run on their owner's Power Automate licence. If this person also opens the app, they need a Power Apps licence too. |
+| Service account | None | Global Reader is an Entra role; the account only signs in two connections. Tested with no licence assigned. |
+| App registration | None | Application users don't take licences. |
+
+Before go-live, check who still needs a licence: Power Platform admin center → **Licensing** → Power Apps licence reports. For a trial, Power Apps and Power Automate trials work.
+
+**Recommendation for larger tenants:** assign a **Power Automate Process** licence to a **flow group** with the sync flows (one licence covers up to 25 flows). Reasons:
+- the flows no longer depend on any person's licence;
+- each licensed flow gets its own daily action limit, instead of sharing one user's;
+- it is Microsoft's recommended licensing for automated flows owned by a service principal.
+
+For a small tenant or a trial, a Premium-licensed owner is enough. Licensing changes over time: confirm with Microsoft or your licensing partner.
+
+## What you need
+
+| Item | Who usually has it |
+|---|---|
+| Rights to create a user and an app registration in Entra, and to assign the **Global Reader** role | Assigning Global Reader needs a **Privileged Role Administrator** or **Global Administrator**. If you don't have it, ask your Entra admin for steps 2 and 3 below. |
+| An environment with Dataverse where you are **System Administrator** (or rights to create one) | Power Platform admin, or an environment maker if your tenant allows environment creation |
+| **Power Automate Premium** for the person who imports (and owns) the flows, and **Power Apps Premium** (or per app / pay-as-you-go) for everyone who opens the app | See [Licences](#licences) |
+| The managed solution file | This repository: open `solution/PPInventoryDashboard_1_0_5_0_managed.zip` → **Download raw file** (or **Code** → **Download ZIP** and unzip) |
+
+No PowerShell, CLI or scripts are needed anywhere.
+
+## Before you import
+
+Do these once. Steps 2 and 3 are in the Microsoft Entra admin center; steps 1, 4 and 5 in the Power Platform admin center and Power Automate.
+
+1. **A Dataverse environment for the inventory** (for example "CoE"), where you are **System Administrator**.
+   - Power Platform admin center → **Manage** → **Environments** → **+ New**. Choose the **Type** first (choosing it clears the name), then the **Name** and **Region**.
+   - **Add a Dataverse data store**: **Yes**. **Security group**: pick a group, or **None** for open access. No Dynamics 365 or sample apps.
+2. **A service account** that signs in the inventory connections:
+   - **Users** → **New user** → **Create new user**. A normal user; no mailbox or Power Platform licence needed.
+   - Open the user → **Assigned roles** → **Add assignments** → **Global Reader**. Nothing else. (You can also add the role on the **Assignments** tab while creating the user.)
+   - Copy the generated password before you click **Create**. Then sign in once as the account in a private browser window (for example at portal.office.com) to set its own password and its MFA method, so the connection sign-ins later go smoothly.
+   - The account needs **no licence**: in testing it ran with none assigned.
+   - Global Reader can read the whole tenant inventory, but **not Power Pages sites**: those need a Power Platform or Dynamics 365 admin role, so without one the Power Pages table stays empty.
+3. **One app registration** that writes the data into Dataverse:
+   - **App registrations** → **New registration**. Name it, for example, "PPINV-Dataverse-Sync". Single tenant. No redirect URI.
+   - **API permissions**: Entra adds Microsoft Graph **User.Read** to every new registration. Remove it (**…** → **Remove permission** → **Yes, remove**); the app needs no API permissions. It only needs Dataverse access, which you give in install step 2.
+   - **Certificates & secrets** → **New client secret**. Keep the lifetime to 12 months or less, copy the value, and note the expiry date.
+   - From **Overview**, copy the **Application (client) ID** and **Directory (tenant) ID**.
+4. **Turn on record ownership across business units** in the inventory environment. **Required**, even if you won't use business-unit views: the flows set each row's business unit and can't be turned on without it.
+   - Power Platform admin center → the environment → **Settings** → **Product** → **Features** → **Record ownership across business units** → **On** → **Save**. It can take a few minutes to apply.
+5. **Create the three connections** in the inventory environment, before importing. The import wizard otherwise creates connections signed in as **you** and marks them ready, so the inventory would run as your account.
+   - Power Automate (make.powerautomate.com) → the inventory environment → **Connections** → **+ New connection**:
+
+     | Connector | Display name (suggested) | How to sign in |
+     |---|---|---|
+     | Power Platform for Admins V2 | PPINV Inventory Reader | **Create** → in the sign-in window choose **Use another account** → the service account |
+     | Office 365 Users | PPINV People names | the service account, the same way |
+     | Microsoft Dataverse | PPINV Dataverse sync | **Authentication type: Service principal** → client ID, client secret, tenant ID from step 3 |
+
+   - If the sign-in window closes without asking for an account, your own session was used: delete that connection and create it again from a private browser window signed in as the service account.
+
+## Install
+
+1. **Import the solution.**
+   - Power Apps (make.powerapps.com) → select the inventory environment → **Solutions** → **Import solution** → **Browse** → `solution/PPInventoryDashboard_<version>_managed.zip` → **Next**.
+   - On **Connections**, the wizard pre-selects connections signed in as you. For each row open **…** and pick the connection you created in step 5 of [Before you import](#before-you-import). If yours aren't listed, go **Back** and **Next** to refresh the list.
+
+     | Connection reference | Pick |
+     |---|---|
+     | PPINV Inventory (Admins V2, Global Reader) | the Admins V2 connection signed in as the service account |
+     | PPINV People names (Office 365 Users, Global Reader svc) | the Office 365 Users connection signed in as the service account |
+     | PPINV Dataverse (sync service principal) | the Dataverse service-principal connection |
+
+   - On **Environment variables**, keep the defaults or set your time zone (see [Settings](#settings-environment-variables)) → **Import**. Wait for "Successfully imported". A "[Full] environment" note on the first page is harmless.
+   - Afterwards, delete any connections the wizard created as you (Power Automate → **Connections**).
+2. **Make the app registration a Dataverse user.**
+   - Power Platform admin center → **Manage** → **Environments** → the inventory environment → on the **Access** card, under **S2S apps**, **See all** (in older layouts: **Settings** → **Users + permissions** → **Application users**) → **New app user** (in a narrow window it is under the **…** menu).
+   - **+ Add an app** → choose the app registration. Business unit: the **root** business unit (the one named after the environment).
+   - **Security roles** → the pencil → **PPINV Inventory Sync** (only this role; the list is long, scroll to P) → **Save** → **Save** → **Create**.
+3. **Give main admins access.**
+   - Same environment → **Access** card → **Users** → **See all** → tick the person (check the tick is on the right row) → **…** → **Manage security roles** → **PPINV Inventory Main Admin** and **PPINV App User** → **Save** → **Save** (the confirmation lists all the person's roles; existing ones are kept).
+   - Main admins need a licence that includes model-driven apps (see [Licences](#licences)). For several admins, use a group team instead, as in [docs/ROLE-BASED-ACCESS.md](docs/ROLE-BASED-ACCESS.md) step 5.
+   - Main admins see every environment and item, and can export views to Excel.
+4. **Run the first sync.**
+   - Power Automate (make.powerautomate.com) → the inventory environment → **Solutions** → **PP Inventory Dashboard** → **Cloud flows**. Check that all 8 PPINV flows are **On**; turn on any that are off.
+   - Open **PPINV - Sync Environments** → **Run**. When it has finished, run the type flows the same way, or let tonight's schedule run them.
+5. **Open the app.** Power Apps → **Apps** → **PP Inventory** → **Play**. The overview shows the counts and each sync's status; **Sync history** shows every run.
+
+**Done when:** the overview shows your environments and items, and the sync status card says **All succeeded**. If not, see [Troubleshooting](#troubleshooting).
+
+That's the full install. The sections below are optional.
+
+## Optional
+
+### A. Business-unit views
+
+Let teams see only their own environments; main admins keep seeing everything. In short: create a business unit per team, an Entra security group per business unit, a Dataverse group team holding **PPINV App User** and **PPINV Inventory Reader**, then map each environment to a business unit in the **Environment BU mapping** table. The next sync moves the environment and its items.
+
+Step-by-step guide, day-to-day tasks and troubleshooting: [docs/ROLE-BASED-ACCESS.md](docs/ROLE-BASED-ACCESS.md).
+
+### B. Change history for the mapping
+
+Record who changed the environment-to-BU mapping and when. The mapping table is already marked for auditing in the solution; auditing only needs turning on for the environment:
+- Power Platform admin center → the environment → **Settings** → **Audit and logs** → **Audit settings** → **Start auditing** → retention **1 year** → **Save**.
+- The inventory tables are rewritten by the sync, so they are not audited.
+
+### C. Flows owned by the app registration (production hardening)
+
+So the flows don't stop if the person who imported them leaves:
+1. Power Automate → **Solutions** → **PP Inventory Dashboard** → **Cloud flows** → open a flow → **Details** → **Edit**.
+2. **Primary owner**: replace yourself with the app registration's application user → **Save**. You stay on as co-owner.
+3. On the flow's **Details** page, designate a **co-owner with Power Automate Premium** as the flow's user licence. An application user can't hold a licence, so the flow runs on this person's licence.
+4. Repeat for each of the 8 flows. The licence designation isn't carried in a solution, so repeat step 3 after every import.
+
+Or use a Process licence with a flow group, as recommended under [Licences](#licences).
+
+## Settings (environment variables)
+
+Change them after import in Power Apps → **Solutions** → **PP Inventory Dashboard** → **Environment variables**.
+
+| Name | Default | Meaning |
+|---|---|---|
+| ppinv_DisplayTimeZone | UTC | Time zone used in sync run names. |
+| ppinv_PageSize | 1000 | Items per inventory page. |
+| ppinv_MissingThresholdPercent | 20 | Skip "Not found" marking if more than this share of known items is missing from a read. |
+| ppinv_FullRefreshDay | 0 (Sunday) | Day of the weekly full rewrite; -1 turns it off. |
+
+## Running it
+
+- **Schedule:** the environment sync runs daily at 18:00 UTC and the type flows at 18:30 UTC. To change the time, open the flow in the solution → **Edit** → **Recurrence**.
+- **Check health:** the app's overview shows each type's last sync status; **Sync history** has every run with a link to the flow run.
+- **Renew the app registration secret before it expires:** Entra → the app registration → **Certificates & secrets** → **New client secret**. Then Power Automate → **Connections** → the Dataverse service-principal connection → **Edit** → paste the new secret → **Save**. Delete the old secret afterwards.
+- **People leaving:** if the person who imported the flows leaves, the flows stop with their licence. Do optional C or use a Process licence before that happens.
+
+## Upgrading
+
+Download the newer managed zip and import it the same way (Solutions → **Import solution**). The wizard detects the upgrade; your connections, environment variables, roles, mapping and data are kept, and the flows stay on. Tested from 1.0.4.0 to 1.0.5.0.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| After import, the flows won't turn on; the solution page shows "WorkflowOperationParametersExtraParameter … owningbusinessunit" | Record ownership across business units is off | Turn it on ([Before you import](#before-you-import) step 4), wait a few minutes, then turn the flows on. |
+| The connections in the import wizard show your own account | The wizard created connections as you | Pick the service-account and service-principal connections in each row's **…** menu; **Back**, **Next** refreshes the list. |
+| The Admins V2 or Office 365 Users sign-in uses your account without asking | Your browser session was reused | Delete that connection; create it again in a private window signed in as the service account. |
+| A sync run says **Failed** with "Forbidden" or "missing prv… privilege" | The app registration's application user is missing or has another role | Install step 2: application user in the root business unit with **PPINV Inventory Sync** only. Use solution 1.0.5.0 or later. |
+| Type flows record **Skipped** | That night's environment sync failed | Fix the environment sync first; the type flows run normally the next time. |
+| Power Pages sites stay at 0 | Global Reader can't list Power Pages sites | Expected; see [Limitations](#limitations). |
+| The app opens empty or with "You don't have permission" | Missing **PPINV App User** or a reading role, or no licence | Install step 3 (main admins) or the business-unit guide (teams). |
+| Flows stop after a few months | The app registration secret expired, or the owner lost their licence | See [Running it](#running-it). |
+
+## Uninstall
+
+1. Power Apps → the inventory environment → **Solutions** → **PP Inventory Dashboard** → **Delete**. This removes the flows, app, roles, tables and all inventory data.
+2. Power Automate → **Connections**: delete the three PPINV connections.
+3. Power Platform admin center → the environment → **Application users**: delete the app registration's application user. Optionally delete the business units and teams you created.
+4. Entra: delete the app registration and the service account (or remove its Global Reader role), and any PPINV groups.
+
+## Security
+
+- **Least privilege throughout.** The service account has Global Reader only. The app registration has no API permissions. Its Dataverse role can create and update only the inventory tables and can't delete anything.
+- **Read-only app.** Readers and main admins have read access only, so the app shows no New, Edit or Delete buttons, and every form field is locked. Main admins can also export views to Excel.
+- **Business-unit security** (optional A). Each environment and its items are owned by the business unit the environment is mapped to.
+- **No secrets in the solution.** The connections hold the credentials.
+
+## Limitations
+
+- Power Pages sites need a Power Platform or Dynamics 365 admin role to be visible in the inventory API; with Global Reader the Power Pages sync succeeds with 0 sites.
+- The inventory API doesn't provide sharing counts, DLP status or solution membership.
+- Agent usage (conversations, Copilot credits) and the data sources each app uses are not included: they would need extra permissions in every environment.
+
+## Repository layout
+
+| Path | Contents |
+|---|---|
+| `solution/` | The solution: `_managed.zip` to install, the unmanaged zip only if you want to change it |
+| `docs/ROLE-BASED-ACCESS.md` | Business-unit views, step by step |
+| `docs/images/` | Architecture diagram and screenshots |
+
+## FAQ
+
+### How do I get a Power Platform inventory without Global Admin or Power Platform Admin rights?
+Use a service account with only the Entra **Global Reader** role. The Power Platform inventory API (through the Microsoft connector "Power Platform for Admins V2") accepts Global Reader for tenant-wide reads, and this solution syncs the results into Dataverse every night.
+
+### Does it use Microsoft Graph or a custom connector?
+No. It uses only standard Microsoft connectors: Power Platform for Admins V2, Office 365 Users and Microsoft Dataverse. The app registration has no API permissions.
+
+### Does this replace the Microsoft CoE Starter Kit?
+No. It is a small, focused inventory that installs in minutes and runs without admin roles. The CoE Starter Kit covers far more (governance processes, nurture, audit) but needs admin rights and more setup. You can use both.
+
+### Can it inventory Copilot Studio agents?
+Yes: agents with their environment, owner, channels, tools, MCP servers and tools that use maker credentials. Agent usage and Copilot credits are not included.
+
+### Can each team see only its own environments?
+Yes. Map each environment to a Dataverse business unit; people in that business unit's Entra group see only those environments and their items. Main admins see everything. See [docs/ROLE-BASED-ACCESS.md](docs/ROLE-BASED-ACCESS.md).
+
+### Which licences do I need?
+Power Automate Premium for the flow owner, and Power Apps Premium (or per app / pay-as-you-go) for everyone who opens the app. See [Licences](#licences).
+
+### Does it work for large tenants?
+It is built for them (paged reads with no row limit, writes only changes, a safety check before marking items missing) but has only been tested in a small demo tenant. Try it in a test environment first.
+
+## Author
+
+Built by **Vishnuprasad WR** ([wrvishnu.com](https://www.wrvishnu.com)). Issues and suggestions are welcome.
+
+Also by the author: [Power Platform Pipelines Governance Kit](https://github.com/WRVish/power-platform-pipelines-governance-kit), governed and audited deployments with Power Platform pipelines.
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).
