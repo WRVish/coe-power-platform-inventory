@@ -1,0 +1,62 @@
+# Setup checklist
+
+For version 1.0.6.0 or later. Tick each line after you have looked at it yourself: every line says where to look and what "done" looks like. The how-to for each step is in the [README](../README.md).
+
+Copy this file (or print it) for your own records. Don't write passwords or secrets in it.
+
+## 1. Identities
+
+- [ ] **Service account has Global Reader and nothing else.** Entra admin center → **Users** → the account → **Assigned roles**. *Done: one role, Global Reader.*
+- [ ] **Service account can sign in.** You signed in once in a private window. *Done: its own password and MFA are set.*
+- [ ] **App registration has no API permissions.** Entra → **App registrations** → the app → **API permissions**. *Done: the list is empty (Microsoft Graph User.Read is removed).*
+- [ ] **Client secret expiry date is noted.** The app → **Certificates & secrets**. *Done: the date is in your calendar, with a reminder a few weeks before.* Expires on: ____________
+
+## 2. Environment
+
+- [ ] **The environment has Dataverse**, and you are System Administrator. Power Platform admin center → **Manage** → **Environments** → the environment. *Done: an environment URL is shown.*
+- [ ] **Record ownership across business units is On.** The environment → **Settings** → **Product** → **Features**. *Done: the switch is On after you reload the page.*
+
+## 3. Connections and import
+
+- [ ] **Each connection is signed in as the right identity.** Power Automate → the environment → **Connections**.
+
+  | Connector | Signed in as |
+  |---|---|
+  | Power Platform for Admins V2 | the service account |
+  | Office 365 Users | the service account |
+  | Microsoft Dataverse | the app registration (service principal) |
+  | Office 365 Outlook (sync alerts) | the mailbox that alerts should come from |
+
+- [ ] **The solution is imported.** Power Apps → the environment → **Solutions** → **PP Inventory Dashboard**. *Done: the version is the one you downloaded.*
+- [ ] **The solution uses those connections.** In the solution → **Connection references** → open each one. *Done: none of the first three uses your own account.*
+- [ ] **Leftover connections are deleted.** *Done: any extra connection the import wizard created as you is gone.*
+
+## 4. Access
+
+- [ ] **The app registration is an application user.** Admin center → the environment → **Access** card → **S2S apps** → **See all**. *Done: it is listed in the root business unit, with only the role PPINV Inventory Sync.*
+- [ ] **Main admins have both roles.** The environment → **Users** (or the main admins' team). *Done: PPINV App User and PPINV Inventory Main Admin.*
+- [ ] **Everyone who opens the app has a Power Apps licence**, and the flows are covered by Power Automate Premium or Process. Admin center → **Licensing**. *Done: see [Licences](../README.md#licences).*
+
+## 5. Flows and first sync
+
+- [ ] **All 10 PPINV flows are On.** The solution → **Cloud flows**. *Done: Environments, 7 item types, Copilot Credits and Alerts are On.*
+- [ ] **The first sync worked.** The app → **Sync history**. *Done: Environments and all 7 types say Succeeded.*
+- [ ] **The numbers look right.** Compare the app's overview with Power Platform admin center → **Manage** → **Inventory**. *Done: the counts are close. Small differences are normal while Microsoft's inventory updates.*
+- [ ] **Copilot credits** (preview): run **PPINV - Sync Copilot Credits** once. *Done: Sync history says Succeeded.* **Skipped** means your service account may not read Microsoft's credit reports; the inventory still works.
+- [ ] **Alerts reach you.** Set the environment variable **ppinv_AlertEmail**. *Done: the address is right. An email comes only when a sync needs attention.*
+
+## 6. Business-unit views (optional)
+
+Steps: [ROLE-BASED-ACCESS.md](ROLE-BASED-ACCESS.md).
+
+- [ ] **Each business unit exists**, one level under the root. The environment → **Business units**.
+- [ ] **Each business unit has an Entra security group** with the right members. Entra → **Groups**.
+- [ ] **Each group has a team in its own business unit.** The environment → **Teams**. *Done: team type Microsoft Entra ID Security Group, with only PPINV App User and PPINV Inventory Reader.*
+- [ ] **Environments are mapped.** Power Apps → **Tables** → **Environment BU mapping**. *Done: one row per environment, with Environment ID and Business unit filled in.*
+- [ ] **A sync has run since the mapping.** *Done: the environment's Business unit in the app is the mapped one.*
+- [ ] **A team member sees only their own data.** Sign in as a member in a private window and open the app. *Done: only that business unit's environments are listed, and there is no "whole tenant" credits card.*
+
+## 7. After go-live
+
+- [ ] **You know what happens if the flow owner leaves.** *Done: a Process licence, or flows owned by the app registration (README, optional C).*
+- [ ] **Someone owns the yearly secret renewal.** Name: ____________

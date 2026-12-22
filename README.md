@@ -2,7 +2,7 @@
 
 **A free, read-only Power Platform inventory for your whole tenant: every environment, Power App, Power Automate flow and Copilot Studio agent, synced nightly into Dataverse and shown in a model-driven app with business-unit security. Needs only the Global Reader role.**
 
-**Version 1.0.5.0** · [Download](#what-you-need) · [Before you import](#before-you-import) · [Install](#install) · [Business-unit views](docs/ROLE-BASED-ACCESS.md) · [Troubleshooting](#troubleshooting) · [FAQ](#faq)
+**Version 1.0.6.0** · [Download](#what-you-need) · [Before you import](#before-you-import) · [Install](#install) · [Business-unit views](docs/ROLE-BASED-ACCESS.md) · [Troubleshooting](#troubleshooting) · [FAQ](#faq)
 
 **Part of a Power Platform governance set by the same author:**
 
@@ -45,12 +45,37 @@ Flows (all in the solution, scheduled, times in UTC):
 |---|---|---|
 | PPINV - Sync Environments | 18:00 | Environments, item counts per type, connector catalogue, people names, environment-to-BU mapping. |
 | PPINV - Sync Canvas Apps, Code Apps, Model-driven Apps, Cloud Flows, Agent Flows, Agents, Power Pages Sites | 18:30 | One flow per type. Each waits for that night's environment sync, then syncs its type. If the environment sync failed, it records **Skipped** instead of writing against old data. |
+| PPINV - Sync Copilot Credits (preview) | Mondays 20:00 | Copilot Studio credits per agent, environment and tenant, as monthly totals with daily detail. See [Copilot credits](#copilot-credits-preview). |
+| PPINV - Sync Alerts | 22:00 | One email when a sync needs attention. Off until you set an address. See [Sync alerts](#sync-alerts). |
 
-Every flow:
+Every inventory flow:
 - **writes only changes**: it fingerprints each item and skips unchanged rows; once a week (Sunday by default) it rewrites everything as a safety net;
 - **has no row limit**: it reads Dataverse and the inventory page by page;
 - **marks missing items "Not found" instead of deleting them**, and only when the inventory read looks complete (by default at least 80% of the known items came back), so a partial read never marks half the tenant as gone;
-- **records each run** in Sync history with its type, status (Succeeded, Partial, Skipped or Failed), counts and a link to the flow run. Failures are kept in Dataverse; there is no email alert yet (planned add-on).
+- **records each run** in Sync history with its type, status (Succeeded, Partial, Skipped or Failed), counts and a link to the flow run. The alerts flow can email you when one needs attention.
+
+### Copilot credits (preview)
+
+Once a week, a flow reads Microsoft's [Copilot credit usage reports](https://learn.microsoft.com/power-platform/admin/programmability-tutorial-download-copilot-credit-usage-reports) through the same Global Reader connection and stores them in three steps: wait until each report is complete, save it to a staging table and check it, then update the real tables. If a check fails, the real tables stay as they were.
+
+| Level | Where in the app | Who sees it |
+|---|---|---|
+| Whole tenant | Overview, "Copilot Studio credits" card | Main admins only |
+| Environment | Environment page → **Copilot credits** tab | Main admins, and teams for their own environments |
+| Agent | Agent page → **Copilot credits** tab, with feature, channel, knowledge source, tool and model per day | Same as environment |
+
+What to know before you rely on it:
+- **Microsoft documents only admin roles for these reports.** They worked with Global Reader in our demo tenant, but that isn't promised, and the reports are in preview. If your account isn't allowed, the flow records **Skipped** and the inventory carries on.
+- **History starts when you install.** Microsoft keeps about 30 days. A month whose first days are missing is marked **Partial**.
+- **Months are in UTC, and up to a week behind.** A month stays **Open** until it has been over for 7 days, then becomes **Final**.
+- **No double counting.** Every line has a unique key. Reading a day again replaces its numbers, and lines Microsoft removes go to 0.
+- Monthly totals are kept; daily detail is kept for this month and last month.
+- It shows credits used, not credits allocated or cost.
+- An environment that moves to another business unit takes its credit history along at the next weekly run.
+
+### Sync alerts
+
+Set the environment variable **ppinv_AlertEmail** to an address (several: separate with `;`). Every day the flow looks at the latest run of each sync and sends one email if any failed, was partial or skipped, is still running after 6 hours, or didn't start. It sends nothing when all is well. It can't report its own failure, for example if the flow owner loses their licence.
 
 ## Screenshots
 
@@ -74,12 +99,12 @@ Names in the screenshots are replaced with sample names.
 | **Power Apps per app** | One app in one environment per licence | Users who need only this app. Since January 2026 it is no longer sold to new customers through some purchasing channels (still available through CSP partners). |
 | **Power Apps pay-as-you-go** | Billed monthly per active user through an Azure subscription linked to the environment | No upfront licences; pay only for people who open the app |
 
-**The 8 sync flows** are scheduled and use premium connectors (Dataverse, Power Platform for Admins V2):
+**The 10 flows** are scheduled and use premium connectors (Dataverse, Power Platform for Admins V2):
 
 | Option | How it works | Advantages | Best for |
 |---|---|---|---|
 | **Power Automate Premium** (per user) | The flows run on their owner's licence | No extra cost if the owner already has it | Small tenants and trials. The flows share the owner's daily action limit and stop if the owner leaves or loses the licence. |
-| **Power Automate Process** | Assigned to the flows themselves. One licence can cover a **flow group** of up to 25 solution-aware flows, so one licence covers all 8. | Independent of any person; 250,000 actions a day; works when the app registration owns the flows (optional C) | **Recommended for large tenants** |
+| **Power Automate Process** | Assigned to the flows themselves. One licence can cover a **flow group** of up to 25 solution-aware flows, so one licence covers all 10. | Independent of any person; 250,000 actions a day; works when the app registration owns the flows (optional C) | **Recommended for large tenants** |
 
 **Service account and app registration:** no licence. The service account ran with none assigned in testing; application users don't take licences.
 
@@ -92,7 +117,7 @@ Before go-live, check who still needs a licence: Power Platform admin center →
 | Rights to create a user and an app registration in Entra, and to assign the **Global Reader** role | Assigning Global Reader needs a **Privileged Role Administrator** or **Global Administrator**. If you don't have it, ask your Entra admin for steps 2 and 3 below. |
 | An environment with Dataverse where you are **System Administrator** (or rights to create one) | Power Platform admin, or an environment maker if your tenant allows environment creation |
 | **Power Automate Premium** for the flow owner (or a **Process** licence for the flows), and **Power Apps Premium**, per app or pay-as-you-go for everyone who opens the app | See [Licences](#licences) |
-| The managed solution file | This repository: open `solution/PPInventoryDashboard_1_0_5_0_managed.zip` → **Download raw file** (or **Code** → **Download ZIP** and unzip) |
+| The managed solution file | This repository: open `solution/PPInventoryDashboard_1_0_6_0_managed.zip` → **Download raw file** (or **Code** → **Download ZIP** and unzip) |
 
 No PowerShell, CLI or scripts are needed anywhere.
 
@@ -116,7 +141,7 @@ Do these once. Steps 2 and 3 are in the Microsoft Entra admin center; steps 1, 4
    - From **Overview**, copy the **Application (client) ID** and **Directory (tenant) ID**.
 4. **Turn on record ownership across business units** in the inventory environment. **Required**, even if you won't use business-unit views: the flows set each row's business unit and can't be turned on without it.
    - Power Platform admin center → the environment → **Settings** → **Product** → **Features** → **Record ownership across business units** → **On** → **Save**. It can take a few minutes to apply.
-5. **Create the three connections** in the inventory environment, before importing. The import wizard otherwise creates connections signed in as **you** and marks them ready, so the inventory would run as your account.
+5. **Create the four connections** in the inventory environment, before importing. The import wizard otherwise creates connections signed in as **you** and marks them ready, so the inventory would run as your account.
    - Power Automate (make.powerautomate.com) → the inventory environment → **Connections** → **+ New connection**:
 
      | Connector | Display name (suggested) | How to sign in |
@@ -124,6 +149,7 @@ Do these once. Steps 2 and 3 are in the Microsoft Entra admin center; steps 1, 4
      | Power Platform for Admins V2 | PPINV Inventory Reader | **Create** → in the sign-in window choose **Use another account** → the service account |
      | Office 365 Users | PPINV People names | the service account, the same way |
      | Microsoft Dataverse | PPINV Dataverse sync | **Authentication type: Service principal** → client ID, client secret, tenant ID from step 3 |
+     | Office 365 Outlook | PPINV Alerts | the account whose mailbox alerts should come from. Required by the import even if you leave alerts off. |
 
    - If the sign-in window closes without asking for an account, your own session was used: delete that connection and create it again from a private browser window signed in as the service account.
 
@@ -138,6 +164,7 @@ Do these once. Steps 2 and 3 are in the Microsoft Entra admin center; steps 1, 4
      | PPINV Inventory (Admins V2, Global Reader) | the Admins V2 connection signed in as the service account |
      | PPINV People names (Office 365 Users, Global Reader svc) | the Office 365 Users connection signed in as the service account |
      | PPINV Dataverse (sync service principal) | the Dataverse service-principal connection |
+     | PPINV Alerts (Office 365 Outlook, sender's mailbox) | the Outlook connection |
 
    - On **Environment variables**, keep the defaults or set your time zone (see [Settings](#settings-environment-variables)) → **Import**. Wait for "Successfully imported". A "[Full] environment" note on the first page is harmless.
    - Afterwards, delete any connections the wizard created as you (Power Automate → **Connections**).
@@ -150,11 +177,12 @@ Do these once. Steps 2 and 3 are in the Microsoft Entra admin center; steps 1, 4
    - Main admins need a licence that includes model-driven apps (see [Licences](#licences)). For several admins, use a group team instead, as in [docs/ROLE-BASED-ACCESS.md](docs/ROLE-BASED-ACCESS.md) step 5.
    - Main admins see every environment and item, and can export views to Excel.
 4. **Run the first sync.**
-   - Power Automate (make.powerautomate.com) → the inventory environment → **Solutions** → **PP Inventory Dashboard** → **Cloud flows**. Check that all 8 PPINV flows are **On**; turn on any that are off.
+   - Power Automate (make.powerautomate.com) → the inventory environment → **Solutions** → **PP Inventory Dashboard** → **Cloud flows**. Check that all 10 PPINV flows are **On**; turn on any that are off.
    - Open **PPINV - Sync Environments** → **Run**. When it has finished, run the type flows the same way, or let tonight's schedule run them.
+   - Optional: run **PPINV - Sync Copilot Credits** now instead of waiting for Monday. Run it after the Environments and Agents syncs, so credits link to their agents.
 5. **Open the app.** Power Apps → **Apps** → **PP Inventory** → **Play**. The overview shows the counts and each sync's status; **Sync history** shows every run.
 
-**Done when:** the overview shows your environments and items, and the sync status card says **All succeeded**. If not, see [Troubleshooting](#troubleshooting).
+**Done when:** the overview shows your environments and items, and the sync status card says **All succeeded**. If not, see [Troubleshooting](#troubleshooting). To check every part of the setup, use the [setup checklist](docs/SETUP-CHECKLIST.md).
 
 That's the full install. The sections below are optional.
 
@@ -178,7 +206,7 @@ So the flows don't stop if the person who imported them leaves:
 1. Power Automate → **Solutions** → **PP Inventory Dashboard** → **Cloud flows** → open a flow → **Details** → **Edit**.
 2. **Primary owner**: replace yourself with the app registration's application user → **Save**. You stay on as co-owner.
 3. On the flow's **Details** page, designate a **co-owner with Power Automate Premium** as the flow's user licence. An application user can't hold a licence, so the flow runs on this person's licence.
-4. Repeat for each of the 8 flows. The licence designation isn't carried in a solution, so repeat step 3 after every import.
+4. Repeat for each of the 10 flows. The licence designation isn't carried in a solution, so repeat step 3 after every import.
 
 Or use a Process licence with a flow group, as recommended under [Licences](#licences).
 
@@ -192,17 +220,20 @@ Change them after import in Power Apps → **Solutions** → **PP Inventory Dash
 | ppinv_PageSize | 1000 | Items per inventory page. |
 | ppinv_MissingThresholdPercent | 20 | Skip "Not found" marking if more than this share of known items is missing from a read. |
 | ppinv_FullRefreshDay | 0 (Sunday) | Day of the weekly full rewrite; -1 turns it off. |
+| ppinv_AlertEmail | off | Who gets the sync alert email. |
 
 ## Running it
 
-- **Schedule:** the environment sync runs daily at 18:00 UTC and the type flows at 18:30 UTC. To change the time, open the flow in the solution → **Edit** → **Recurrence**.
+- **Schedule:** the environment sync runs daily at 18:00 UTC and the type flows at 18:30 UTC. Credits sync on Mondays at 20:00 UTC, and alerts are checked daily at 22:00 UTC. To change the time, open the flow in the solution → **Edit** → **Recurrence**.
 - **Check health:** the app's overview shows each type's last sync status; **Sync history** has every run with a link to the flow run.
 - **Renew the app registration secret before it expires:** Entra → the app registration → **Certificates & secrets** → **New client secret**. Then Power Automate → **Connections** → the Dataverse service-principal connection → **Edit** → paste the new secret → **Save**. Delete the old secret afterwards.
 - **People leaving:** if the person who imported the flows leaves, the flows stop with their licence. Do optional C or use a Process licence before that happens.
 
 ## Upgrading
 
-Download the newer managed zip and import it the same way (Solutions → **Import solution**). The wizard detects the upgrade; your connections, environment variables, roles, mapping and data are kept, and the flows stay on. Tested from 1.0.4.0 to 1.0.5.0.
+Download the newer managed zip and import it the same way (Solutions → **Import solution**). The wizard detects the upgrade; your connections, environment variables, roles, mapping and data are kept, and the flows stay on. Tested from 1.0.4.0 to 1.0.5.0 and from 1.0.5.0 to 1.0.6.0.
+
+**Upgrading from 1.0.5.0:** the wizard asks for one new connection, Office 365 Outlook for the alerts. It uses your own mailbox unless you pick another. Alerts stay off until you set **ppinv_AlertEmail**. Upgrade soon: in 1.0.5.0 and earlier, the Sync history row of a **failed** sync can hold raw inventory data that business-unit users can read. Version 1.0.6.0 stops this for new runs; after upgrading, a System Administrator should delete old failed runs from **Sync history**.
 
 ## Troubleshooting
 
@@ -213,6 +244,8 @@ Download the newer managed zip and import it the same way (Solutions → **Impor
 | The Admins V2 or Office 365 Users sign-in uses your account without asking | Your browser session was reused | Delete that connection; create it again in a private window signed in as the service account. |
 | A sync run says **Failed** with "Forbidden" or "missing prv… privilege" | The app registration's application user is missing or has another role | Install step 2: application user in the root business unit with **PPINV Inventory Sync** only. Use solution 1.0.5.0 or later. |
 | Type flows record **Skipped** | That night's environment sync failed | Fix the environment sync first; the type flows run normally the next time. |
+| Copilot credits says **Skipped** | Your service account may not read Microsoft's credit reports | The inventory isn't affected. Microsoft documents only admin roles for these reports; if you don't want the weekly attempt, turn the flow off. |
+| Copilot credits says **Failed: the report looks incomplete** | Microsoft's report had far fewer credits than already stored for the same days | Nothing was changed. Run the flow again later. |
 | Power Pages sites stay at 0 | The tenant has no Power Pages sites, or Microsoft's Power Pages inventory (preview) isn't available in your region yet | Check Power Platform admin center → **Manage** → **Inventory** for sites; see [Limitations](#limitations). |
 | The app opens empty or with "You don't have permission" | Missing **PPINV App User** or a reading role, or no licence | Install step 3 (main admins) or the business-unit guide (teams). |
 | Flows stop after a few months | The app registration secret expired, or the owner lost their licence | See [Running it](#running-it). |
@@ -220,13 +253,13 @@ Download the newer managed zip and import it the same way (Solutions → **Impor
 ## Uninstall
 
 1. Power Apps → the inventory environment → **Solutions** → **PP Inventory Dashboard** → **Delete**. This removes the flows, app, roles, tables and all inventory data.
-2. Power Automate → **Connections**: delete the three PPINV connections.
+2. Power Automate → **Connections**: delete the four PPINV connections.
 3. Power Platform admin center → the environment → **Application users**: delete the app registration's application user. Optionally delete the business units and teams you created.
 4. Entra: delete the app registration and the service account (or remove its Global Reader role), and any PPINV groups.
 
 ## Security
 
-- **Least privilege throughout.** The service account has Global Reader only. The app registration has no API permissions. Its Dataverse role can create and update only the inventory tables and can't delete anything.
+- **Least privilege throughout.** The service account has Global Reader only. The app registration has no API permissions. Its Dataverse role can write only the inventory tables. It can delete only temporary and old daily credit rows, never inventory rows.
 - **Read-only app.** Readers and main admins have read access only, so the app shows no New, Edit or Delete buttons, and every form field is locked. Main admins can also export views to Excel.
 - **Business-unit security** (optional A). Each environment and its items are owned by the business unit the environment is mapped to.
 - **No secrets in the solution.** The connections hold the credentials.
@@ -236,7 +269,8 @@ Download the newer managed zip and import it the same way (Solutions → **Impor
 - **Power Pages sites** in Microsoft's inventory are a preview feature that is still rolling out by region. Global Reader could read them in our test (one site, one demo tenant), and Microsoft's [inventory page](https://learn.microsoft.com/power-platform/admin/power-platform-inventory) says Global Reader sees all inventory resources, but its [Power Pages page](https://learn.microsoft.com/power-pages/admin/power-pages-inventory) lists only admin roles.
 - **Owner of flows:** for cloud flows and agent flows, Microsoft's inventory reports the person who **created** the flow, and doesn't update it when the owner changes. Model-driven apps have no owner.
 - The inventory API doesn't provide sharing counts, DLP status or solution membership.
-- Agent usage (conversations, Copilot credits) and the data sources each app uses are not included: they would need extra permissions in every environment.
+- Conversations per agent and the data sources each app uses are not included: they would need extra permissions in every environment.
+- Copilot credits come from preview reports; see [Copilot credits](#copilot-credits-preview).
 
 ## Repository layout
 
@@ -244,6 +278,7 @@ Download the newer managed zip and import it the same way (Solutions → **Impor
 |---|---|
 | `solution/` | The solution: `_managed.zip` to install, the unmanaged zip only if you want to change it |
 | `docs/ROLE-BASED-ACCESS.md` | Business-unit views, step by step |
+| `docs/SETUP-CHECKLIST.md` | Tick-box checks for a finished setup |
 | `docs/images/` | Architecture diagram and screenshots |
 
 ## FAQ
@@ -252,13 +287,13 @@ Download the newer managed zip and import it the same way (Solutions → **Impor
 Use a service account with only the Entra **Global Reader** role. The Power Platform inventory API (through the Microsoft connector "Power Platform for Admins V2") accepts Global Reader for tenant-wide reads, and this solution syncs the results into Dataverse every night.
 
 ### Does it use Microsoft Graph or a custom connector?
-No. It uses only standard Microsoft connectors: Power Platform for Admins V2, Office 365 Users and Microsoft Dataverse. The app registration has no API permissions.
+No. It uses only standard Microsoft connectors: Power Platform for Admins V2, Office 365 Users, Microsoft Dataverse and Office 365 Outlook (for alerts). The app registration has no API permissions.
 
 ### Does this replace the Microsoft CoE Starter Kit?
 No. It is a small, focused inventory that installs in minutes and runs without admin roles. The CoE Starter Kit covers far more (governance processes, nurture, audit) but needs admin rights and more setup. You can use both.
 
 ### Can it inventory Copilot Studio agents?
-Yes: agents with their environment, owner, channels, tools, MCP servers and tools that use maker credentials. Agent usage and Copilot credits are not included.
+Yes: agents with their environment, owner, channels, tools, MCP servers and tools that use maker credentials. Copilot credits per agent and environment are included as a preview; conversation counts are not.
 
 ### Can each team see only its own environments?
 Yes. Map each environment to a Dataverse business unit; people in that business unit's Entra group see only those environments and their items. Main admins see everything. See [docs/ROLE-BASED-ACCESS.md](docs/ROLE-BASED-ACCESS.md).
