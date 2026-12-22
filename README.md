@@ -27,7 +27,7 @@ A small, read-only **Power Platform inventory** for your tenant: environments, c
 | Area | Details |
 |---|---|
 | Inventory | One Dataverse table per type, so each type keeps its own fields: environments, canvas apps, code apps, model-driven apps, cloud flows, agent flows, Copilot Studio agents, Power Pages sites, connectors. |
-| Details | Owner, creator and last modifier names; created, modified and last-used dates; connectors and the operations each item uses; premium and deprecated connectors; raw HTTP calls; quarantine state; agent channels, tools, MCP servers and maker-credential tools. |
+| Details | Owner, creator and last modifier names ([what "owner" means for flows](#limitations)); created, modified and last-used dates; connectors and the operations each item uses; premium and deprecated connectors; raw HTTP calls; quarantine state; agent channels, tools, MCP servers and maker-credential tools. |
 | App | Model-driven app "PP Inventory": an overview dashboard, environment pages with a tab per item type, ready-made views (unused for 90+ days, premium connectors, quarantined, MCP, maker credentials, not found), sync history. Read-only. |
 | Security | Main admins see everything. Users in a business unit see only the environments mapped to their business unit and the items in them. |
 
@@ -108,7 +108,7 @@ Do these once. Steps 2 and 3 are in the Microsoft Entra admin center; steps 1, 4
    - Open the user → **Assigned roles** → **Add assignments** → **Global Reader**. Nothing else. (You can also add the role on the **Assignments** tab while creating the user.)
    - Copy the generated password before you click **Create**. Then sign in once as the account in a private browser window (for example at portal.office.com) to set its own password and its MFA method, so the connection sign-ins later go smoothly.
    - The account needs **no licence**: in testing it ran with none assigned.
-   - Global Reader can read the whole tenant inventory, but **not Power Pages sites**: those need a Power Platform or Dynamics 365 admin role, so without one the Power Pages table stays empty.
+   - Global Reader can read the whole tenant inventory, including Power Pages sites (see the preview note in [Limitations](#limitations)).
 3. **One app registration** that writes the data into Dataverse:
    - **App registrations** → **New registration**. Name it, for example, "PPINV-Dataverse-Sync". Single tenant. No redirect URI.
    - **API permissions**: Entra adds Microsoft Graph **User.Read** to every new registration. Remove it (**…** → **Remove permission** → **Yes, remove**); the app needs no API permissions. It only needs Dataverse access, which you give in install step 2.
@@ -213,7 +213,7 @@ Download the newer managed zip and import it the same way (Solutions → **Impor
 | The Admins V2 or Office 365 Users sign-in uses your account without asking | Your browser session was reused | Delete that connection; create it again in a private window signed in as the service account. |
 | A sync run says **Failed** with "Forbidden" or "missing prv… privilege" | The app registration's application user is missing or has another role | Install step 2: application user in the root business unit with **PPINV Inventory Sync** only. Use solution 1.0.5.0 or later. |
 | Type flows record **Skipped** | That night's environment sync failed | Fix the environment sync first; the type flows run normally the next time. |
-| Power Pages sites stay at 0 | Global Reader can't list Power Pages sites | Expected; see [Limitations](#limitations). |
+| Power Pages sites stay at 0 | The tenant has no Power Pages sites, or Microsoft's Power Pages inventory (preview) isn't available in your region yet | Check Power Platform admin center → **Manage** → **Inventory** for sites; see [Limitations](#limitations). |
 | The app opens empty or with "You don't have permission" | Missing **PPINV App User** or a reading role, or no licence | Install step 3 (main admins) or the business-unit guide (teams). |
 | Flows stop after a few months | The app registration secret expired, or the owner lost their licence | See [Running it](#running-it). |
 
@@ -233,7 +233,8 @@ Download the newer managed zip and import it the same way (Solutions → **Impor
 
 ## Limitations
 
-- Power Pages sites need a Power Platform or Dynamics 365 admin role to be visible in the inventory API; with Global Reader the Power Pages sync succeeds with 0 sites.
+- **Power Pages sites** in Microsoft's inventory are a preview feature that is still rolling out by region. Global Reader could read them in our test (one site, one demo tenant), and Microsoft's [inventory page](https://learn.microsoft.com/power-platform/admin/power-platform-inventory) says Global Reader sees all inventory resources, but its [Power Pages page](https://learn.microsoft.com/power-pages/admin/power-pages-inventory) lists only admin roles.
+- **Owner of flows:** for cloud flows and agent flows, Microsoft's inventory reports the person who **created** the flow, and doesn't update it when the owner changes. Model-driven apps have no owner.
 - The inventory API doesn't provide sharing counts, DLP status or solution membership.
 - Agent usage (conversations, Copilot credits) and the data sources each app uses are not included: they would need extra permissions in every environment.
 
