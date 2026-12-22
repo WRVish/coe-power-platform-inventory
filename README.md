@@ -66,21 +66,24 @@ Names in the screenshots are replaced with sample names.
 
 ## Licences
 
-| Who | Licence | Why |
+**People who open the app** need premium Power Apps rights, because model-driven apps are premium. Microsoft 365 licences don't cover them, and Microsoft enforces this strictly from **February 2027**.
+
+| Option | What it covers | Best for |
 |---|---|---|
-| **Everyone who opens the app**: main admins and business-unit readers | **Power Apps Premium**, or a Power Apps per app licence, or the Power Apps pay-as-you-go meter (Azure subscription) | Model-driven apps run on Dataverse and are premium apps: every user needs premium Power Apps use rights. Microsoft 365 licences **don't** cover them. From **February 2027** Microsoft enforces this strictly: users without a qualifying licence can't open the app. |
-| The **owner of the flows** (with optional step C: the flows' designated **licensee**) | **Power Automate Premium** | The flows are scheduled (not run from an app) and use premium connectors (Dataverse, Power Platform for Admins V2), so they run on their owner's Power Automate licence. If this person also opens the app, they need a Power Apps licence too. |
-| Service account | None | Global Reader is an Entra role; the account only signs in two connections. Tested with no licence assigned. |
-| App registration | None | Application users don't take licences. |
+| **Power Apps Premium** (per user) | Any number of apps for that user | Admins who use several apps |
+| **Power Apps per app** | One app in one environment per licence | Users who need only this app. Since January 2026 it is no longer sold to new customers through some purchasing channels (still available through CSP partners). |
+| **Power Apps pay-as-you-go** | Billed monthly per active user through an Azure subscription linked to the environment | No upfront licences; pay only for people who open the app |
 
-Before go-live, check who still needs a licence: Power Platform admin center → **Licensing** → Power Apps licence reports. For a trial, Power Apps and Power Automate trials work.
+**The 8 sync flows** are scheduled and use premium connectors (Dataverse, Power Platform for Admins V2):
 
-**Recommendation for larger tenants:** assign a **Power Automate Process** licence to a **flow group** with the sync flows (one licence covers up to 25 flows). Reasons:
-- the flows no longer depend on any person's licence;
-- each licensed flow gets its own daily action limit, instead of sharing one user's;
-- it is Microsoft's recommended licensing for automated flows owned by a service principal.
+| Option | How it works | Advantages | Best for |
+|---|---|---|---|
+| **Power Automate Premium** (per user) | The flows run on their owner's licence | No extra cost if the owner already has it | Small tenants and trials. The flows share the owner's daily action limit and stop if the owner leaves or loses the licence. |
+| **Power Automate Process** | Assigned to the flows themselves. One licence can cover a **flow group** of up to 25 solution-aware flows, so one licence covers all 8. | Independent of any person; 250,000 actions a day; works when the app registration owns the flows (optional C) | **Recommended for large tenants** |
 
-For a small tenant or a trial, a Premium-licensed owner is enough. Licensing changes over time: confirm with Microsoft or your licensing partner.
+**Service account and app registration:** no licence. The service account ran with none assigned in testing; application users don't take licences.
+
+Before go-live, check who still needs a licence: Power Platform admin center → **Licensing** → Power Apps licence reports. Licensing changes over time: confirm with Microsoft or your licensing partner.
 
 ## What you need
 
@@ -88,7 +91,7 @@ For a small tenant or a trial, a Premium-licensed owner is enough. Licensing cha
 |---|---|
 | Rights to create a user and an app registration in Entra, and to assign the **Global Reader** role | Assigning Global Reader needs a **Privileged Role Administrator** or **Global Administrator**. If you don't have it, ask your Entra admin for steps 2 and 3 below. |
 | An environment with Dataverse where you are **System Administrator** (or rights to create one) | Power Platform admin, or an environment maker if your tenant allows environment creation |
-| **Power Automate Premium** for the person who imports (and owns) the flows, and **Power Apps Premium** (or per app / pay-as-you-go) for everyone who opens the app | See [Licences](#licences) |
+| **Power Automate Premium** for the flow owner (or a **Process** licence for the flows), and **Power Apps Premium**, per app or pay-as-you-go for everyone who opens the app | See [Licences](#licences) |
 | The managed solution file | This repository: open `solution/PPInventoryDashboard_1_0_5_0_managed.zip` → **Download raw file** (or **Code** → **Download ZIP** and unzip) |
 
 No PowerShell, CLI or scripts are needed anywhere.
@@ -260,7 +263,7 @@ Yes: agents with their environment, owner, channels, tools, MCP servers and tool
 Yes. Map each environment to a Dataverse business unit; people in that business unit's Entra group see only those environments and their items. Main admins see everything. See [docs/ROLE-BASED-ACCESS.md](docs/ROLE-BASED-ACCESS.md).
 
 ### Which licences do I need?
-Power Automate Premium for the flow owner, and Power Apps Premium (or per app / pay-as-you-go) for everyone who opens the app. See [Licences](#licences).
+Power Automate Premium for the flow owner, or a Process licence for the flows (recommended for large tenants), and Power Apps Premium, per app or pay-as-you-go for everyone who opens the app. See [Licences](#licences).
 
 ### Does it work for large tenants?
 It is built for them (paged reads with no row limit, writes only changes, a safety check before marking items missing) but has only been tested in a small demo tenant. Try it in a test environment first.
