@@ -2,7 +2,7 @@
 
 **A free, read-only Power Platform inventory for your whole tenant: every environment, Power App, Power Automate flow and Copilot Studio agent, synced nightly into Dataverse and shown in a model-driven app with business-unit security. Needs only the Global Reader role.**
 
-**Version 1.0.9.0** · [Download](#what-you-need) · [Before you import](#before-you-import) · [Install](#install) · [Business-unit views](docs/ROLE-BASED-ACCESS.md) · [Troubleshooting](#troubleshooting) · [FAQ](#faq)
+**Version 1.0.9.1** · [Download](#what-you-need) · [Before you import](#before-you-import) · [Install](#install) · [Business-unit views](docs/ROLE-BASED-ACCESS.md) · [Troubleshooting](#troubleshooting) · [FAQ](#faq)
 
 **Part of a Power Platform governance set by the same author:**
 
@@ -46,7 +46,7 @@ Flows (all in the solution, scheduled, times in UTC):
 |---|---|---|
 | PPINV - Sync Environments | 18:00 | Environments, item counts per type, connector catalogue, people names, environment-to-BU mapping. |
 | PPINV - Sync Canvas Apps, Code Apps, Model-driven Apps, Cloud Flows, Agent Flows, Agents, Power Pages Sites | 18:30 | One flow per type. Each waits for that night's environment sync, then syncs its type. If the environment sync failed, it records **Skipped** instead of writing against old data. |
-| PPINV - Sync Copilot Credits (preview) | Mondays 20:00 | Copilot Studio credits per agent, environment and tenant, as monthly totals with daily detail. See [Copilot credits](#copilot-credits-preview). |
+| PPINV - Sync Copilot Credits (preview) | Daily 20:00 | Copilot Studio credits per agent, environment and tenant, as monthly totals with daily detail. See [Copilot credits](#copilot-credits-preview). |
 | PPINV - Sync Connector Policies | 20:30 | The tenant's advanced connector policies and the environments they apply to, compared with the connectors in use; how many items use each connector; what changed on a policy; environment groups and their rules. |
 | PPINV - Sync Alerts | 22:00 | One email when a sync needs attention, and a separate one before the sync's client secret expires. Off until you set an address. See [Sync alerts](#sync-alerts). |
 
@@ -90,7 +90,7 @@ After each sync, the flow also asks Microsoft's inventory for its own count and 
 
 ### Copilot credits (preview)
 
-Once a week, a flow reads Microsoft's [Copilot credit usage reports](https://learn.microsoft.com/power-platform/admin/programmability-tutorial-download-copilot-credit-usage-reports) through the same Global Reader connection and stores them in three steps: wait until each report is complete, save it to a staging table and check it, then update the real tables. If a check fails, the real tables stay as they were.
+Once a day, a flow reads Microsoft's [Copilot credit usage reports](https://learn.microsoft.com/power-platform/admin/programmability-tutorial-download-copilot-credit-usage-reports) through the same Global Reader connection and stores them in three steps: wait until each report is complete, save it to a staging table and check it, then update the real tables. If a check fails, the real tables stay as they were.
 
 | Level | Where in the app | Who sees it |
 |---|---|---|
@@ -101,11 +101,11 @@ Once a week, a flow reads Microsoft's [Copilot credit usage reports](https://lea
 What to know before you rely on it:
 - **Microsoft documents only admin roles for these reports.** They worked with Global Reader in our demo tenant, but that isn't promised, and the reports are in preview. If your account isn't allowed, the flow records **Skipped** and the inventory carries on.
 - **History starts when you install.** Microsoft keeps about 30 days. A month whose first days are missing is marked **Partial**.
-- **Months are in UTC, and up to a week behind.** A month stays **Open** until it has been over for 7 days, then becomes **Final**.
+- **Months are in UTC, and today's usage isn't included.** Only whole days that are over are read, and Microsoft can report usage late, so each run reads the last 14 days again. A month stays **Open** until it has been over for 7 days, then becomes **Final**.
 - **No double counting.** Every line has a unique key. Reading a day again replaces its numbers, and lines Microsoft removes go to 0.
 - Monthly totals are kept; daily detail is kept for this month and last month.
 - It shows credits used, not credits allocated or cost.
-- An environment that moves to another business unit takes its credit history along at the next weekly run.
+- An environment that moves to another business unit takes its credit history along at the next daily run.
 
 ### Sync alerts
 
@@ -151,7 +151,7 @@ Before go-live, check who still needs a licence: Power Platform admin center →
 | Rights to create a user and an app registration in Entra, and to assign the **Global Reader** role | Assigning Global Reader needs a **Privileged Role Administrator** or **Global Administrator**. If you don't have it, ask your Entra admin for steps 2 and 3 below. |
 | An environment with Dataverse where you are **System Administrator** (or rights to create one) | Power Platform admin, or an environment maker if your tenant allows environment creation |
 | **Power Automate Premium** for the flow owner (or a **Process** licence for the flows), and **Power Apps Premium**, per app or pay-as-you-go for everyone who opens the app | See [Licences](#licences) |
-| The managed solution file | This repository: open `solution/PPInventoryDashboard_1_0_9_0_managed.zip` → **Download raw file** (or **Code** → **Download ZIP** and unzip) |
+| The managed solution file | This repository: open `solution/PPInventoryDashboard_1_0_9_1_managed.zip` → **Download raw file** (or **Code** → **Download ZIP** and unzip) |
 
 No PowerShell, CLI or scripts are needed anywhere.
 
@@ -214,7 +214,7 @@ Do these once. Steps 2 and 3 are in the Microsoft Entra admin center; steps 1, 4
    - Power Automate (make.powerautomate.com) → the inventory environment → **Solutions** → **PP Inventory Dashboard** → **Cloud flows**. Check that all 11 PPINV flows are **On**; turn on any that are off.
    - Open **PPINV - Sync Environments** → **Run**. When it has finished, run the type flows the same way, or let tonight's schedule run them.
    - Then run **PPINV - Sync Connector Policies**, or let tonight's schedule run it. It compares the policies with the items the type flows have just read.
-   - Optional: run **PPINV - Sync Copilot Credits** now instead of waiting for Monday. Run it after the Environments and Agents syncs, so credits link to their agents.
+   - Optional: run **PPINV - Sync Copilot Credits** now instead of waiting for the daily run. Run it after the Environments and Agents syncs, so credits link to their agents.
 5. **Open the app.** Power Apps → **Apps** → **PP Inventory** → **Play**. The overview shows the counts and each sync's status; **Sync history** shows every run.
 
 **Done when:** the overview shows your environments and items, and the line at the top says **The latest sync of every type succeeded**. If not, see [Troubleshooting](#troubleshooting). To check every part of the setup, use the [setup checklist](docs/SETUP-CHECKLIST.md).
@@ -260,14 +260,16 @@ Change them after import in Power Apps → **Solutions** → **PP Inventory Dash
 
 ## Running it
 
-- **Schedule:** the environment sync runs daily at 18:00 UTC and the type flows at 18:30 UTC. Credits sync on Mondays at 20:00 UTC, connector policies daily at 20:30 UTC, and alerts are checked daily at 22:00 UTC. To change the time, open the flow in the solution → **Edit** → **Recurrence**.
+- **Schedule:** the environment sync runs daily at 18:00 UTC and the type flows at 18:30 UTC. Credits sync daily at 20:00 UTC, connector policies at 20:30 UTC, and alerts are checked daily at 22:00 UTC. To change the time, open the flow in the solution → **Edit** → **Recurrence**.
 - **Check health:** the first line of the app's overview says whether the latest sync of every type succeeded; its **Sync and data checks** tab shows each one; **Sync history** has every run with a link to the flow run.
 - **Renew the app registration secret before it expires:** Entra → the app registration → **Certificates & secrets** → **New client secret**. Then Power Automate → **Connections** → the Dataverse service-principal connection → **Edit** → paste the new secret → **Save**. Delete the old secret afterwards, and put the new date in **ppinv_SecretExpiryDate**; the solution can't read it from Entra.
 - **People leaving:** if the person who imported the flows leaves, the flows stop with their licence. Do optional C or use a Process licence before that happens.
 
 ## Upgrading
 
-Download the newer managed zip and import it the same way (Solutions → **Import solution**). The wizard detects the upgrade; your connections, environment variables, roles, mapping and data are kept. Tested from 1.0.4.0 to 1.0.5.0, from 1.0.5.0 to 1.0.6.0, from 1.0.6.0 to 1.0.7.0, from 1.0.7.0 to 1.0.8.0, and from 1.0.8.0 to 1.0.9.0. **After every upgrade, open the solution → Cloud flows and check that all 11 are On.** An upgrade can leave a flow off when it tries to start it before a new table or column is ready; turning it on by hand then works.
+Download the newer managed zip and import it the same way (Solutions → **Import solution**). The wizard detects the upgrade; your connections, environment variables, roles, mapping and data are kept. Tested from 1.0.4.0 to 1.0.5.0, from 1.0.5.0 to 1.0.6.0, from 1.0.6.0 to 1.0.7.0, from 1.0.7.0 to 1.0.8.0, from 1.0.8.0 to 1.0.9.0, and from 1.0.9.0 to 1.0.9.1. **After every upgrade, open the solution → Cloud flows and check that all 11 are On.** An upgrade can leave a flow off when it tries to start it before a new table or column is ready; turning it on by hand then works.
+
+**Coming from 1.0.9.0:** Copilot credits now updates every day instead of once a week. In our test all 11 flows stayed on and nothing had to be set again.
 
 **Coming from 1.0.8.0 or earlier:** in our test the upgrade to 1.0.9.0 left **PPINV - Sync Connector Policies** off. Turn it on, then run it once to fill the connector counts.
 
@@ -285,7 +287,7 @@ Download the newer managed zip and import it the same way (Solutions → **Impor
 | The Admins V2 or Office 365 Users sign-in uses your account without asking | Your browser session was reused | Delete that connection; create it again in a private window signed in as the service account. |
 | A sync run says **Failed** with "Forbidden" or "missing prv… privilege" | The app registration's application user is missing or has another role | Install step 2: application user in the root business unit with **PPINV Inventory Sync** only. Use solution 1.0.5.0 or later. |
 | Type flows record **Skipped** | That night's environment sync failed | Fix the environment sync first; the type flows run normally the next time. |
-| Copilot credits says **Skipped** | Your service account may not read Microsoft's credit reports | The inventory isn't affected. Microsoft documents only admin roles for these reports; if you don't want the weekly attempt, turn the flow off. |
+| Copilot credits says **Skipped** | Your service account may not read Microsoft's credit reports | The inventory isn't affected. Microsoft documents only admin roles for these reports; if you don't want the daily attempt, turn the flow off. |
 | Copilot credits says **Failed: the report looks incomplete** | Microsoft's report had far fewer credits than already stored for the same days | Nothing was changed. Run the flow again later. |
 | Power Pages sites stay at 0 | The tenant has no Power Pages sites, or Microsoft's Power Pages inventory (preview) isn't available in your region yet | Check Power Platform admin center → **Manage** → **Inventory** for sites; see [Limitations](#limitations). |
 | Right after an upgrade, a new page says "You do not have permission to access these records", or opens with only a name and an owner | Your browser or Dataverse still uses what it saved before the upgrade | Reload the page. If it stays, wait and try again later, or use a private browser window. |

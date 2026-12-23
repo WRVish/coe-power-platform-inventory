@@ -1,6 +1,6 @@
 # Setup checklist
 
-For version 1.0.9.0 or later. Tick each line after you have looked at it yourself: every line says where to look and what "done" looks like. The how-to for each step is in the [README](../README.md).
+For version 1.0.9.1 or later. Tick each line after you have looked at it yourself: every line says where to look and what "done" looks like. The how-to for each step is in the [README](../README.md).
 
 Copy this file (or print it) for your own records. Don't write passwords or secrets in it.
 
