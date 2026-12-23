@@ -10,7 +10,7 @@ There are two levels:
 
 | Level | Who | Sees |
 |---|---|---|
-| Root business unit (named after the environment) | Main admins | Every environment and item, including unmapped environments |
+| Root business unit (the top one, usually named after the environment's web address) | Main admins | Every environment and item, including unmapped environments |
 | One business unit per team (Finance, HR, …) | Team members | Only the environments mapped to their business unit, and the items in them |
 
 - Every inventory row is **owned by a business unit**. The sync sets it from the **Environment BU mapping** table: an environment, and all its items, belong to the business unit it is mapped to. Unmapped environments stay in the root business unit.
@@ -40,12 +40,12 @@ You need to be a System Administrator of the inventory environment and able to c
    - Team type: **Microsoft Entra ID Security Group**. Group name: PPINV-BU-Finance. Membership type: **Members and guests**.
    - **Next**. The roles panel opens for the Finance business unit: tick **PPINV App User** and **PPINV Inventory Reader** → **Save** → **Save**.
 5. **Give main admins their access.** Either per person (the environment → **Users** → select the person → **Manage security roles** → **PPINV App User** and **PPINV Inventory Main Admin**), or with a group team in the **root** business unit holding those two roles.
-6. **Map environments to business units** (main admins or a System Administrator). Power Apps (make.powerapps.com) → the inventory environment → **Tables** → **Environment BU mapping** → **+ New row**:
+6. **Map environments to business units** (main admins or a System Administrator). Power Apps (make.powerapps.com) → the inventory environment → **Tables** → select **All** (the table isn't listed under Recommended) → **Environment BU mapping** → **Edit** → the arrow next to **New row** → **New row using form**:
    - **Environment name**: any label, for example the environment's display name.
    - **Environment ID**: the environment's ID (a GUID). The app shows it on each environment's **Technical** tab; the admin center shows it in the environment's URL and details.
    - **Business unit**: Finance.
    - **Save**. One row per environment.
-7. **Apply it.** The next nightly sync moves each mapped environment and then its items. To apply it now: Power Automate → **Solutions** → **PP Inventory Dashboard** → **Cloud flows** → **PPINV - Sync Environments** → **Run**; when it finishes, run the type flows.
+7. **Apply it.** The next nightly sync moves each mapped environment and then its items. To apply it now: Power Automate → **Solutions** → **PP Inventory Dashboard** → **Objects** → **Cloud flows** → **PPINV - Sync Environments** → **Run**; when it finishes, run the type flows.
 8. **Check it.** Open a private browser window, sign in as a member of the group and open the PP Inventory app. The overview should count only that business unit's environments and items.
 
 ## Day to day

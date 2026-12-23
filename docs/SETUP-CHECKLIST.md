@@ -1,13 +1,13 @@
 # Setup checklist
 
-For version 1.0.9.1 or later. Tick each line after you have looked at it yourself: every line says where to look and what "done" looks like. The how-to for each step is in the [README](../README.md).
+For version 1.0.9.2 or later. Tick each line after you have looked at it yourself: every line says where to look and what "done" looks like. The how-to for each step is in the [README](../README.md).
 
 Copy this file (or print it) for your own records. Don't write passwords or secrets in it.
 
 ## 1. Identities
 
 - [ ] **Service account has Global Reader and nothing else.** Entra admin center → **Users** → the account → **Assigned roles**. *Done: one role, Global Reader.*
-- [ ] **Service account can sign in.** You signed in once in a private window. *Done: its own password and MFA are set.*
+- [ ] **Service account can sign in.** You signed in once and completed MFA, for example at portal.azure.com. *Done: its own password and MFA are set. Without MFA the inventory sync fails.*
 - [ ] **App registration has no API permissions.** Entra → **App registrations** → the app → **API permissions**. *Done: the list is empty (Microsoft Graph User.Read is removed).*
 - [ ] **Client secret expiry date is noted.** The app → **Certificates & secrets**. *Done: the date is in your calendar, with a reminder a few weeks before.* Expires on: ____________
 
@@ -39,7 +39,7 @@ Copy this file (or print it) for your own records. Don't write passwords or secr
 
 ## 5. Flows and first sync
 
-- [ ] **All 11 PPINV flows are On.** The solution → **Cloud flows**. *Done: Environments, 7 item types, Copilot Credits, Connector Policies and Alerts are On.*
+- [ ] **All 11 PPINV flows are On.** The solution → **Objects** → **Cloud flows**. *Done: Environments, 7 item types, Copilot Credits, Connector Policies and Alerts are On.*
 - [ ] **The first sync worked.** The app → **Sync history**. *Done: Environments and all 7 types say Succeeded.*
 - [ ] **The numbers look right.** Compare the app's overview with Power Platform admin center → **Manage** → **Inventory**. *Done: the counts are close. Small differences are normal while Microsoft's inventory updates.*
 - [ ] **Copilot credits** (preview): run **PPINV - Sync Copilot Credits** once. *Done: Sync history says Succeeded.* **Skipped** means your service account may not read Microsoft's credit reports; the inventory still works.
