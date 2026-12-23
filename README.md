@@ -4,6 +4,8 @@
 
 **Version 1.0.9.2** · [Download](#what-you-need) · [Before you import](#before-you-import) · [Install](#install) · [Business-unit views](docs/ROLE-BASED-ACCESS.md) · [Troubleshooting](#troubleshooting) · [FAQ](#faq)
 
+📺 **[Watch the full setup video](https://youtu.be/Q3mxCpfYFNA)** (13 minutes, with chapters) · 📖 **[Read the blog post](https://www.wrvishnu.com/power-platform-inventory-dashboard/)** (what it does and how it works)
+
 **Part of a Power Platform governance set by the same author:**
 
 | Repository | What it does |
