@@ -1,6 +1,6 @@
 # Setup checklist
 
-For version 1.0.8.0 or later. Tick each line after you have looked at it yourself: every line says where to look and what "done" looks like. The how-to for each step is in the [README](../README.md).
+For version 1.0.9.0 or later. Tick each line after you have looked at it yourself: every line says where to look and what "done" looks like. The how-to for each step is in the [README](../README.md).
 
 Copy this file (or print it) for your own records. Don't write passwords or secrets in it.
 
@@ -43,7 +43,7 @@ Copy this file (or print it) for your own records. Don't write passwords or secr
 - [ ] **The first sync worked.** The app → **Sync history**. *Done: Environments and all 7 types say Succeeded.*
 - [ ] **The numbers look right.** Compare the app's overview with Power Platform admin center → **Manage** → **Inventory**. *Done: the counts are close. Small differences are normal while Microsoft's inventory updates.*
 - [ ] **Copilot credits** (preview): run **PPINV - Sync Copilot Credits** once. *Done: Sync history says Succeeded.* **Skipped** means your service account may not read Microsoft's credit reports; the inventory still works.
-- [ ] **Connector policies**: run **PPINV - Sync Connector Policies** once, after the 7 types. *Done: Sync history says Succeeded, and **Policy by environment** lists every environment.* **Skipped** means your service account may not read them; the inventory still works. An empty **Connector policies** page means your tenant has no advanced connector policy. **Policy changes** stays empty until something changes. **Environment groups** lists the groups you see in the admin center.
+- [ ] **Connector policies**: run **PPINV - Sync Connector Policies** once, after the 7 types. *Done: Sync history says Succeeded, **Policy by environment** lists every environment, and **Connector catalogue** opens on the connectors in use with their counts.* **Skipped** means your service account may not read them; the inventory still works. An empty **Connector policies** page means your tenant has no advanced connector policy. **Policy changes** stays empty until something changes. **Environment groups** lists the groups you see in the admin center.
 - [ ] **Alerts reach you.** Set the environment variable **ppinv_AlertEmail**. *Done: the address is right. An email comes only when a sync needs attention.*
 
 ## 6. Business-unit views (optional)
@@ -55,10 +55,10 @@ Steps: [ROLE-BASED-ACCESS.md](ROLE-BASED-ACCESS.md).
 - [ ] **Each group has a team in its own business unit.** The environment → **Teams**. *Done: team type Microsoft Entra ID Security Group, with only PPINV App User and PPINV Inventory Reader.*
 - [ ] **Environments are mapped.** Power Apps → **Tables** → **Environment BU mapping**. *Done: one row per environment, with Environment ID and Business unit filled in.*
 - [ ] **A sync has run since the mapping.** *Done: the environment's Business unit in the app is the mapped one.*
-- [ ] **A team member sees only their own data.** Sign in as a member in a private window and open the app. *Done: only that business unit's environments are listed, and there is no "whole tenant" credits card.*
+- [ ] **A team member sees only their own data.** Sign in as a member in a private window and open the app. *Done: only that business unit's environments are listed, and the overview has only the **Summary** and **Copilot credits** tabs, and the menu has no **Connector catalogue** or **People**.*
 
 ## 7. After go-live
 
-- [ ] **The secret's expiry date is entered.** The solution → **Environment variables** → **Secret expiry date**. *Done: after the next environment sync, the overview shows the date and the days left.*
+- [ ] **The secret's expiry date is entered.** The solution → **Environment variables** → **Secret expiry date**. *Done: after the next environment sync, the overview's **Sync and data checks** tab shows the date and the days left.*
 - [ ] **You know what happens if the flow owner leaves.** *Done: a Process licence, or flows owned by the app registration (README, optional C).*
 - [ ] **Someone owns the yearly secret renewal.** Name: ____________
