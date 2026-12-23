@@ -2,7 +2,7 @@
 
 **A free, read-only Power Platform inventory for your whole tenant: every environment, Power App, Power Automate flow and Copilot Studio agent, synced nightly into Dataverse and shown in a model-driven app with business-unit security. Needs only the Global Reader role.**
 
-**Version 1.0.7.0** · [Download](#what-you-need) · [Before you import](#before-you-import) · [Install](#install) · [Business-unit views](docs/ROLE-BASED-ACCESS.md) · [Troubleshooting](#troubleshooting) · [FAQ](#faq)
+**Version 1.0.8.0** · [Download](#what-you-need) · [Before you import](#before-you-import) · [Install](#install) · [Business-unit views](docs/ROLE-BASED-ACCESS.md) · [Troubleshooting](#troubleshooting) · [FAQ](#faq)
 
 **Part of a Power Platform governance set by the same author:**
 
@@ -29,7 +29,7 @@ A small, read-only **Power Platform inventory** for your tenant: environments, c
 | Inventory | One Dataverse table per type, so each type keeps its own fields: environments, canvas apps, code apps, model-driven apps, cloud flows, agent flows, Copilot Studio agents, Power Pages sites, connectors. |
 | Details | Owner, creator and last modifier names ([what "owner" means for flows](#limitations)); created, modified and last-used dates; connectors and the operations each item uses; premium and deprecated connectors; raw HTTP calls; quarantine state; agent channels, tools, MCP servers and maker-credential tools. |
 | App | Model-driven app "PP Inventory": an overview dashboard, environment pages with a tab per item type, ready-made views (created in the last 30 days, unused for 90+ days, premium connectors, quarantined, MCP, maker credentials, not found), sync history. Read-only. |
-| Governance (main admins) | People and what they own, owners who left, advanced connector policies and the environments using them, trends, data checks. See [below](#people-connector-policies-trends-and-data-checks). |
+| Governance (main admins) | People and what they own, owners who left, where each connector is used, advanced connector policies with their environments and changes, environment group rules, trends, data checks. See [below](#people-connector-policies-trends-and-data-checks). |
 | Security | Main admins see everything. Users in a business unit see only the environments mapped to their business unit and the items in them. |
 
 ## How it works
@@ -47,7 +47,7 @@ Flows (all in the solution, scheduled, times in UTC):
 | PPINV - Sync Environments | 18:00 | Environments, item counts per type, connector catalogue, people names, environment-to-BU mapping. |
 | PPINV - Sync Canvas Apps, Code Apps, Model-driven Apps, Cloud Flows, Agent Flows, Agents, Power Pages Sites | 18:30 | One flow per type. Each waits for that night's environment sync, then syncs its type. If the environment sync failed, it records **Skipped** instead of writing against old data. |
 | PPINV - Sync Copilot Credits (preview) | Mondays 20:00 | Copilot Studio credits per agent, environment and tenant, as monthly totals with daily detail. See [Copilot credits](#copilot-credits-preview). |
-| PPINV - Sync Connector Policies | 20:30 | The tenant's advanced connector policies and the environments they apply to, compared with the connectors in use. |
+| PPINV - Sync Connector Policies | 20:30 | The tenant's advanced connector policies and the environments they apply to, compared with the connectors in use; what changed on a policy; environment groups and their rules. |
 | PPINV - Sync Alerts | 22:00 | One email when a sync needs attention, and a separate one before the sync's client secret expires. Off until you set an address. See [Sync alerts](#sync-alerts). |
 
 Every inventory flow:
@@ -67,6 +67,9 @@ For main admins only. Business-unit users don't see these pages.
 | People → **Owners with a disabled account**, **Owners whose account is removed**, **Guest owners** | Who to follow up. Each person's page also shows their department, their manager from Entra, and links to email them or start a Teams chat. |
 | **Connector policies** | Each [advanced connector policy](https://learn.microsoft.com/power-platform/admin/advanced-connector-policies) in the tenant. Open one to see the environments using it, the connectors it allows, and where it is set. A policy set on an environment group can reach each environment as its own copy; a copy is listed with the environment's name. An environment in a group can also have a policy of its own; **Policy by environment** shows the one assigned to it. |
 | **Policy by environment** | The same from the other side: every environment with its policy or **None found**, and connectors already in use there that the policy doesn't allow, with the items using them. |
+| **Connector catalogue** → open a connector → **Where it is used** | Every app, flow and agent that uses the connector, with its environment, owner and the actions it uses. Check it before you block a connector. |
+| **Policy changes** (and the **Changes** tab of a policy) | What changed on an advanced connector policy: connectors added to or removed from the allow list, changed actions, a new enforcement mode or target, a new or deleted policy. |
+| **Environment groups** | Each environment group with its environments, its rules and their settings, and whether an environment routing rule sends new environments to it. |
 | **Needs attention**, a card on the overview | The points above as counts, plus when the sync's client secret expires. |
 | **Trends and data checks**, and a card on the overview | One row per day and type: items, new, and no longer found. |
 
@@ -78,7 +81,10 @@ After each sync, the flow also asks Microsoft's inventory for its own count and 
 - Accounts are checked at least every 7 days. **Removed** means the account was a user at an earlier check and can no longer be found. A disabled account isn't always a leaver: shared and service accounts can be disabled on purpose.
 - **Classic data policies (Business, Non-business, Blocked) are not read.** An environment without an advanced connector policy may still be covered by a classic one.
 - Connectors in use are compared for managed environments only, because elsewhere some connectors stay allowed whatever the policy says. Custom connectors, HTTP and single actions are not compared.
-- Global Reader could read the advanced connector policies in our demo tenant, but Microsoft doesn't document that role for them. If your account isn't allowed, that flow records **Skipped** and the rest carries on.
+- **Where it is used** shows the connectors Microsoft's inventory reports for each item, so treat it as a checklist, not a guarantee. Power Pages sites aren't included, because the inventory has no connector list for them.
+- **Policy changes** start with your first successful **Sync Connector Policies** run on version 1.0.8.0 or later. Policies are compared once a day, so several changes on one day show as one, and it doesn't show who made a change.
+- **Environment groups** list the rules Microsoft returns. A rule the app has no name for keeps Microsoft's technical name.
+- Global Reader could read the advanced connector policies and environment groups in our demo tenant, but Microsoft doesn't document that role for them. If your account isn't allowed, that flow records **Skipped** and the rest carries on.
 
 ### Copilot credits (preview)
 
@@ -143,7 +149,7 @@ Before go-live, check who still needs a licence: Power Platform admin center →
 | Rights to create a user and an app registration in Entra, and to assign the **Global Reader** role | Assigning Global Reader needs a **Privileged Role Administrator** or **Global Administrator**. If you don't have it, ask your Entra admin for steps 2 and 3 below. |
 | An environment with Dataverse where you are **System Administrator** (or rights to create one) | Power Platform admin, or an environment maker if your tenant allows environment creation |
 | **Power Automate Premium** for the flow owner (or a **Process** licence for the flows), and **Power Apps Premium**, per app or pay-as-you-go for everyone who opens the app | See [Licences](#licences) |
-| The managed solution file | This repository: open `solution/PPInventoryDashboard_1_0_7_0_managed.zip` → **Download raw file** (or **Code** → **Download ZIP** and unzip) |
+| The managed solution file | This repository: open `solution/PPInventoryDashboard_1_0_8_0_managed.zip` → **Download raw file** (or **Code** → **Download ZIP** and unzip) |
 
 No PowerShell, CLI or scripts are needed anywhere.
 
@@ -259,9 +265,9 @@ Change them after import in Power Apps → **Solutions** → **PP Inventory Dash
 
 ## Upgrading
 
-Download the newer managed zip and import it the same way (Solutions → **Import solution**). The wizard detects the upgrade; your connections, environment variables, roles, mapping and data are kept, and the flows stay on. Tested from 1.0.4.0 to 1.0.5.0, from 1.0.5.0 to 1.0.6.0, and from 1.0.6.0 to 1.0.7.0.
+Download the newer managed zip and import it the same way (Solutions → **Import solution**). The wizard detects the upgrade; your connections, environment variables, roles, mapping and data are kept, and the flows stay on. Tested from 1.0.4.0 to 1.0.5.0, from 1.0.5.0 to 1.0.6.0, from 1.0.6.0 to 1.0.7.0, and from 1.0.7.0 to 1.0.8.0. The wizard can finish with "one or more flows may not have turned on": open the solution → **Cloud flows** and check that all 11 are **On** (in our 1.0.8.0 test they were).
 
-**Upgrading to 1.0.7.0:** open the solution → **Cloud flows** and turn on **PPINV - Sync Connector Policies**: the import can leave this new flow off, because it tries to start it before its new table is ready. Then set **ppinv_SecretExpiryDate** to your secret's expiry date. The first sync after the upgrade rewrites every item once, to link it to its owner, so it takes longer than usual.
+**Coming from 1.0.6.0 or earlier:** open the solution → **Cloud flows** and turn on **PPINV - Sync Connector Policies**: the import can leave this new flow off, because it tries to start it before its new table is ready. Then set **ppinv_SecretExpiryDate** to your secret's expiry date. The first sync after the upgrade rewrites every item once, to link it to its owner, so it takes longer than usual.
 
 **Upgrading from 1.0.5.0:** the wizard asks for one new connection, Office 365 Outlook for the alerts. It uses your own mailbox unless you pick another. Alerts stay off until you set **ppinv_AlertEmail**. Upgrade soon: in 1.0.5.0 and earlier, the Sync history row of a **failed** sync can hold raw inventory data that business-unit users can read. Version 1.0.6.0 stops this for new runs; after upgrading, a System Administrator should delete old failed runs from **Sync history**.
 
@@ -278,7 +284,7 @@ Download the newer managed zip and import it the same way (Solutions → **Impor
 | Copilot credits says **Skipped** | Your service account may not read Microsoft's credit reports | The inventory isn't affected. Microsoft documents only admin roles for these reports; if you don't want the weekly attempt, turn the flow off. |
 | Copilot credits says **Failed: the report looks incomplete** | Microsoft's report had far fewer credits than already stored for the same days | Nothing was changed. Run the flow again later. |
 | Power Pages sites stay at 0 | The tenant has no Power Pages sites, or Microsoft's Power Pages inventory (preview) isn't available in your region yet | Check Power Platform admin center → **Manage** → **Inventory** for sites; see [Limitations](#limitations). |
-| Right after an upgrade, a new page says "You do not have permission to access these records", or opens with only **Policy** and **Owner** | Your browser or Dataverse still uses what it saved before the upgrade | Reload the page. If it stays, wait and try again later, or use a private browser window. |
+| Right after an upgrade, a new page says "You do not have permission to access these records", or opens with only a name and an owner | Your browser or Dataverse still uses what it saved before the upgrade | Reload the page. If it stays, wait and try again later, or use a private browser window. |
 | The app opens empty or with "You don't have permission" | Missing **PPINV App User** or a reading role, or no licence | Install step 3 (main admins) or the business-unit guide (teams). |
 | Flows stop after a few months | The app registration secret expired, or the owner lost their licence | See [Running it](#running-it). |
 
@@ -327,6 +333,9 @@ No. It is a small, focused inventory that reads the tenant with only Global Read
 
 ### Can it inventory Copilot Studio agents?
 Yes: agents with their environment, owner, channels, tools, MCP servers and tools that use maker credentials. Copilot credits per agent and environment are included as a preview; conversation counts are not.
+
+### What would break if I block a connector?
+Open the connector in **Connector catalogue** and look at **Where it is used**: it lists the apps, flows and agents that use it, with their environment and owner. It covers the connectors Microsoft's inventory reports, so check important apps yourself too.
 
 ### Does it show DLP policies?
 Partly. It lists the tenant's **advanced connector policies**, the environments using each one, and connectors in use that a policy doesn't allow. Classic data policies (Business, Non-business, Blocked) are not read.

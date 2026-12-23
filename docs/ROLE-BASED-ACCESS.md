@@ -22,7 +22,7 @@ There are two levels:
 |---|---|---|
 | PPINV App User | Everyone who opens the app | Opening the PP Inventory app (basic platform rights only). It gives no inventory data on its own. |
 | PPINV Inventory Reader | Business-unit teams | Reading inventory rows **in the team's own business unit**, plus Copilot credits for the unit's environments and agents, the connector catalogue and sync history. No create, edit or delete. |
-| PPINV Inventory Main Admin | Main admins | Reading **all** inventory rows, the People, Trends, Connector policies and Policy by environment pages and the tenant credit totals, exporting views to Excel, and maintaining the **Environment BU mapping** table. No create, edit or delete on inventory rows. |
+| PPINV Inventory Main Admin | Main admins | Reading **all** inventory rows, the People, Trends, Connector policies, Policy by environment, Policy changes and Environment groups pages, the **Where it is used** list of a connector and the tenant credit totals, exporting views to Excel, and maintaining the **Environment BU mapping** table. No create, edit or delete on inventory rows. |
 | PPINV Inventory Sync | The app registration only | Creating, updating and assigning inventory rows. It can delete only temporary and old daily credit rows. Never give it to people. |
 
 Readers and main admins only read, so the app shows no New, Edit or Delete buttons.
