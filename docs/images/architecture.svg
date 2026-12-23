@@ -39,11 +39,11 @@
   <rect class="box key" x="390" y="140" width="260" height="110" rx="10"/>
   <text class="t" x="406" y="168">Power Platform inventory API</text>
   <text class="s" x="406" y="190">Power Platform for Admins V2</text>
-  <text class="s" x="406" y="208">"Query resources": apps, flows,</text>
-  <text class="s" x="406" y="226">agents, sites, environments</text>
+  <text class="s" x="406" y="208">apps, flows, agents, sites,</text>
+  <text class="s" x="406" y="226">environments, credits, policies</text>
   <rect class="box" x="390" y="276" width="260" height="88" rx="10"/>
   <text class="t" x="406" y="304">Office 365 Users</text>
-  <text class="s" x="406" y="326">owner and maker names</text>
+  <text class="s" x="406" y="326">names, department, manager</text>
   <rect class="box" x="390" y="390" width="260" height="110" rx="10"/>
   <text class="t" x="406" y="418">Other environments</text>
   <text class="s" x="406" y="440">nothing installed, no extra access:</text>
@@ -57,12 +57,12 @@
   <text class="t" x="746" y="168">Scheduled sync flows</text>
   <text class="s" x="746" y="190">Environments, then one flow per type</text>
   <text class="s" x="746" y="208">writes only changes · pages without row limits</text>
-  <text class="s" x="746" y="226">never deletes: marks "Not found" with a safety check</text>
-  <text class="s" x="746" y="244">records every run in Sync history</text>
+  <text class="s" x="746" y="226">never deletes items: marks "Not found" with a safety check</text>
+  <text class="s" x="746" y="244">records every run; can email you when one fails</text>
   <rect class="box" x="730" y="292" width="420" height="104" rx="10"/>
   <text class="t" x="746" y="320">Inventory tables (one per type)</text>
   <text class="s" x="746" y="342">environments, apps, flows, agents, sites, connectors,</text>
-  <text class="s" x="746" y="360">people, sync runs</text>
+  <text class="s" x="746" y="360">people, credits, policies, sync runs</text>
   <text class="s" x="746" y="378">rows owned by the environment's business unit</text>
   <rect class="box key" x="730" y="422" width="420" height="154" rx="10"/>
   <text class="t" x="746" y="450">"PP Inventory" model-driven app</text>
@@ -82,6 +82,6 @@
   <path class="l" d="M690,230 L728,230"/>
   <text class="lt" x="656" y="186">reads</text>
   <path class="l" d="M940,266 L940,290"/>
-  <text class="lt" x="948" y="283">writes (no delete)</text>
+  <text class="lt" x="948" y="283">writes</text>
   <path class="l" d="M940,396 L940,420"/>
 </svg>
