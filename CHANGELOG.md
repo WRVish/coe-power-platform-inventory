@@ -2,6 +2,14 @@
 
 Newest first. How to upgrade: [README](README.md#upgrading).
 
+## 1.3.0.0
+- New report **Clean-up**: items unused for 90+ days or switched off, with filters and Excel export.
+- New report **Ownership**: items per owner, and items whose owner needs a check, with filters and Excel export.
+- New page **Admin → Environment access**: main admins choose which business unit sees an environment. No need to open the table any more. The main admin role can now also remove a mapping.
+- Overview, Summary tab: eight small cards, one per item type. A card opens its list; "new" opens the items created in the last 30 days.
+- Copilot credits card on the Summary tab. It opens the Copilot credits tab.
+- "New" and "unused" counts now use the time zone of your app settings, like the lists do, so card and list always match.
+
 ## 1.2.0.0
 - Copilot credits tab: **Overall used**, with Copilot Studio and other Copilot credits side by side.
 - New optional add-on: credits of Cowork and other Microsoft 365 Copilot services, per service and per person.

@@ -18,7 +18,7 @@ If a flow is owned by the app registration, repeat step 3 of [README, optional C
 
 ## Going back
 
-- **Settings and mappings:** change them back in the app or the table.
+- **Settings and mappings:** change them back in the app (**Admin** → **Settings** or **Environment access**).
 - **App or flow change:** undo it in the development environment, or start a new one from the previous **unmanaged** file. Export with a **higher** version and import that. Don't try to import a lower version over a higher one.
 - **Lost data:** only a backup brings it back. A restore replaces the whole environment, works only while its type is Sandbox, and leaves the solution's flows off and the connections to be set again. Read [Microsoft's restore rules](https://learn.microsoft.com/power-platform/admin/backup-restore-environments) first.
 

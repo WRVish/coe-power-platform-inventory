@@ -2,7 +2,7 @@
 
 **A free, read-only Power Platform inventory for your whole tenant: every environment, Power App, Power Automate flow and Copilot Studio agent, synced nightly into Dataverse and shown in a model-driven app with business-unit security. Needs only the Global Reader role.**
 
-**Version 1.2.0.0** ([what's new](CHANGELOG.md)) · [Download](#what-you-need) · [Before you import](#before-you-import) · [Install](#install) · [Business-unit views](docs/ROLE-BASED-ACCESS.md) · [Troubleshooting](#troubleshooting) · [FAQ](#faq) · [Technical guide](technical/README.md)
+**Version 1.3.0.0** ([what's new](CHANGELOG.md)) · [Download](#what-you-need) · [Before you import](#before-you-import) · [Install](#install) · [Business-unit views](docs/ROLE-BASED-ACCESS.md) · [Troubleshooting](#troubleshooting) · [FAQ](#faq) · [Technical guide](technical/README.md)
 
 📺 **[Watch the full setup video](https://youtu.be/Q3mxCpfYFNA)** (13 minutes, with chapters) · 📖 **[Read the blog post](https://www.wrvishnu.com/power-platform-inventory-dashboard/)** (what it does and how it works) · 🌐 **[wrvishnu.com](https://www.wrvishnu.com)** (more guides by the author)
 
@@ -18,7 +18,7 @@ A small, read-only **Power Platform inventory** for your tenant: environments, c
 - It needs **no Global Admin or Power Platform Admin role**: the inventory is read by a service account with only **Global Reader**.
 - It installs **entirely in the portals**: import one solution, then a few clicks in the Power Platform admin center. No scripts, no PowerShell. (Only the optional [Microsoft 365 credits add-on](docs/M365-COPILOT-ADDON.md) uses a custom connector, which you import the same way.)
 
-> **Note:** this solution has been tested in a small demo tenant (12 environments, about 240 items). A full portal-only install into a new environment, including a business-unit team member signing in, was tested with version 1.0.9.2; this version, 1.2.0.0, was tested as an upgrade, not yet as a new installation. The video shows 1.0.9.2; the installation steps are the same. It is designed for large tenants (no row limits, paged reads, writes only changes), but it **has not been tested with a large tenant**. Try it in a test environment first.
+> **Note:** this solution has been tested in a small demo tenant (12 environments, about 240 items). A full portal-only install into a new environment, including a business-unit team member signing in, was tested with version 1.0.9.2; this version, 1.3.0.0, was tested as an upgrade, not yet as a new installation. The video shows 1.0.9.2; the installation steps are the same. It is designed for large tenants (no row limits, paged reads, writes only changes), but it **has not been tested with a large tenant**. Try it in a test environment first.
 
 > Community project, **not affiliated with or supported by Microsoft**. It is not the Microsoft CoE Starter Kit.
 
@@ -31,7 +31,7 @@ A small, read-only **Power Platform inventory** for your tenant: environments, c
 | Inventory | One Dataverse table per type, so each type keeps its own fields: environments, canvas apps, code apps, model-driven apps, cloud flows, agent flows, Copilot Studio agents, Power Pages sites, connectors. |
 | Details | Owner, creator and last modifier names ([what "owner" means for flows](#limitations)); created, modified and last-used dates; connectors and the operations each item uses; premium and deprecated connectors; raw HTTP calls; quarantine state; agent channels, tools, MCP servers and maker-credential tools. |
 | App | Model-driven app "PP Inventory": an overview dashboard whose numbers open the matching list, environment pages with a tab per item type, ready-made views (created in the last 30 days, unused for 90+ days, premium connectors, quarantined, MCP, maker credentials, not found), sync history. Read-only. |
-| Governance (main admins) | People and what they own, owners who left, where each connector is used, advanced connector policies with their environments and changes, environment group rules, trends, data checks, a [monthly report](#monthly-report) with Excel export, and [settings](#settings). See [below](#people-connector-policies-trends-and-data-checks). |
+| Governance (main admins) | People and what they own, owners who left, where each connector is used, advanced connector policies with their environments and changes, environment group rules, trends, data checks, a [monthly report](#monthly-report), clean-up and ownership reports with Excel export, and [settings](#settings). See [below](#people-connector-policies-trends-and-data-checks). |
 | Security | Main admins see everything. Users in a business unit see only the environments mapped to their business unit and the items in them. |
 
 ## How it works
@@ -121,6 +121,10 @@ Set the alert email in the app's [Settings](#settings) (several: separate with `
 
 Names in the screenshots are replaced with sample names.
 
+| Clean-up report | Environment access |
+|---|---|
+| ![Clean-up report: Power Platform items unused for 90+ days or switched off](docs/images/clean-up.jpg) | ![Environment access: which business unit sees each environment](docs/images/environment-access.jpg) |
+
 | Copilot credits | Monthly report |
 |---|---|
 | ![Copilot credits for the whole tenant](docs/images/copilot-credits.jpg) | ![Monthly report with a 12-month trend](docs/images/monthly-report.jpg) |
@@ -161,7 +165,7 @@ Before go-live, check who still needs a licence: Power Platform admin center →
 | Rights to create a user and an app registration in Entra, and to assign the **Global Reader** role | Assigning Global Reader needs a **Privileged Role Administrator** or **Global Administrator**. If you don't have it, ask your Entra admin for steps 2 and 3 below. |
 | An environment with Dataverse where you are **System Administrator** (or rights to create one) | Power Platform admin, or an environment maker if your tenant allows environment creation |
 | **Power Automate Premium** for the flow owner (or a **Process** licence for the flows), and **Power Apps Premium**, per app or pay-as-you-go for everyone who opens the app | See [Licences](#licences) |
-| The managed solution file | This repository: open `solution/PPInventoryDashboard_1_2_0_0_managed.zip` → **Download raw file** (or **Code** → **Download ZIP** and unzip) |
+| The managed solution file | This repository: open `solution/PPInventoryDashboard_1_3_0_0_managed.zip` → **Download raw file** (or **Code** → **Download ZIP** and unzip) |
 
 No PowerShell, CLI or scripts are needed anywhere.
 
@@ -236,7 +240,7 @@ That's the full install. The sections below are optional.
 
 ### A. Business-unit views
 
-Let teams see only their own environments; main admins keep seeing everything. In short: create a business unit per team, an Entra security group per business unit, a Dataverse group team holding **PPINV App User** and **PPINV Inventory Reader**, then map each environment to a business unit in the **Environment BU mapping** table. The next sync moves the environment and its items.
+Let teams see only their own environments; main admins keep seeing everything. In short: create a business unit per team, an Entra security group per business unit, a Dataverse group team holding **PPINV App User** and **PPINV Inventory Reader**, then choose a business unit for each environment in the app: **Admin** → **Environment access**. The next sync moves the environment and its items.
 
 Step-by-step guide, day-to-day tasks and troubleshooting: [docs/ROLE-BASED-ACCESS.md](docs/ROLE-BASED-ACCESS.md).
 
@@ -263,6 +267,13 @@ Or use a Process licence with a flow group, as recommended under [Licences](#lic
 - **Saved months** come from the monthly snapshot. The first one is the month you install; the current month is updated every night until it ends.
 - **Earlier months are estimates**, marked with a dashed bar. They count the items that still exist by their creation date, so items deleted before then are missing. Only **Items** and **New** can be estimated.
 - **Export to Excel** on every section saves what you see, with your filters. The trend file also has an Excel chart you can edit.
+
+## Clean-up and ownership reports
+
+**PP Inventory** → **Reports** (main admins). Both show the inventory as of the last sync, with filters for environment and type, sorting and Excel export. They change nothing.
+
+- **Clean-up**: items unused for 90+ days, and flows that are deactivated or suspended. Items without a last-used date are counted separately, not as unused. Ask the owner before you remove anything.
+- **Ownership**: how many items each person owns, and items whose owner needs a check: no owner, an app or unknown account, or a disabled, removed or guest account. Microsoft records no owner for model-driven apps, so those are left out of the check.
 
 ## Settings
 
@@ -309,7 +320,7 @@ A flow can keep the old value of an environment variable until you turn the flow
 
 ## Upgrading
 
-Download the newer managed zip and import it the same way (Solutions → **Import solution**). The wizard detects the upgrade; your connections, environment variables, roles, mapping and data are kept. Tested from 1.0.4.0 to 1.0.5.0, from 1.0.5.0 to 1.0.6.0, from 1.0.6.0 to 1.0.7.0, from 1.0.7.0 to 1.0.8.0, from 1.0.8.0 to 1.0.9.0, from 1.0.9.0 to 1.0.9.1, from 1.0.9.1 to 1.0.9.2, from 1.0.9.2 to 1.0.9.3, from 1.0.9.3 to 1.1.0.0, and from 1.1.0.0 to 1.2.0.0. **After every upgrade, open the solution → Cloud flows and check that all 12 are On.** An upgrade can leave a flow off when it tries to start it before a new table or column is ready; turning it on by hand then works.
+Download the newer managed zip and import it the same way (Solutions → **Import solution**). The wizard detects the upgrade; your connections, environment variables, roles, mapping and data are kept. Tested from 1.0.4.0 to 1.0.5.0, from 1.0.5.0 to 1.0.6.0, from 1.0.6.0 to 1.0.7.0, from 1.0.7.0 to 1.0.8.0, from 1.0.8.0 to 1.0.9.0, from 1.0.9.0 to 1.0.9.1, from 1.0.9.1 to 1.0.9.2, from 1.0.9.2 to 1.0.9.3, from 1.0.9.3 to 1.1.0.0, from 1.1.0.0 to 1.2.0.0, and from 1.2.0.0 to 1.3.0.0. **After every upgrade, open the solution → Cloud flows and check that all 12 are On.** An upgrade can leave a flow off when it tries to start it before a new table or column is ready; turning it on by hand then works.
 
 **Coming from 1.1.0.0:** nothing has to be set again. In our test all 12 flows stayed on. The [Microsoft 365 credits add-on](docs/M365-COPILOT-ADDON.md) is new and optional.
 
@@ -355,7 +366,7 @@ If you installed the Microsoft 365 credits add-on, [remove it](docs/M365-COPILOT
 ## Security
 
 - **Least privilege throughout.** The service account has Global Reader only. The sync's app registration has no API permissions. Its Dataverse role can write only the inventory tables. It can delete only temporary rows and old history (snapshots, daily totals, sync history, policy changes, credits) past your [retention settings](#settings), never inventory rows.
-- **Read-only app.** Readers and main admins can only read the inventory, so the app shows them no New, Edit or Delete buttons there, and every form field is locked. Main admins can change two things: the environment-to-business-unit mapping and the app's [Settings](#settings). A System Administrator of the environment still sees New and Delete in the lists, because that role can change any table: don't use them. Main admins can also export views to Excel.
+- **Read-only app.** Readers and main admins can only read the inventory, so the app shows them no New, Edit or Delete buttons there, and every form field is locked. Main admins can change two things: which business unit sees an environment (**Environment access**) and the app's [Settings](#settings). A System Administrator of the environment still sees New and Delete in the lists, because that role can change any table: don't use them. Main admins can also export views to Excel.
 - **Business-unit security** (optional A). Each environment and its items are owned by the business unit the environment is mapped to.
 - **No secrets in the solution.** The connections hold the credentials.
 - **The optional add-on** uses its own app registration, with one or two read-only Microsoft Graph permissions. Its data, which can include usage per person, is visible to main admins only.
@@ -408,7 +419,7 @@ Partly. It lists the tenant's **advanced connector policies**, the environments 
 Yes. Map each environment to a Dataverse business unit; people in that business unit's Entra group see only those environments and their items. Main admins see everything. See [docs/ROLE-BASED-ACCESS.md](docs/ROLE-BASED-ACCESS.md).
 
 ### Can I change the app myself without writing code?
-Mostly, yes. Menus, lists, item pages, columns, roles and flows are edited in the portals, and the [technical guide](technical/README.md) shows where. The Overview, Monthly report and Settings pages are the exception: they are code.
+Mostly, yes. Menus, lists, item pages, columns, roles and flows are edited in the portals, and the [technical guide](technical/README.md) shows where. The Overview, the three reports, Environment access and Settings are the exception: they are code.
 
 ### Which licences do I need?
 Power Automate Premium for the flow owner, or a Process licence for the flows (recommended for large tenants), and Power Apps Premium, per app or pay-as-you-go for everyone who opens the app. See [Licences](#licences).

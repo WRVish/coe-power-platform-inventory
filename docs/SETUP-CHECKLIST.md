@@ -1,6 +1,6 @@
 # Setup checklist
 
-For version 1.2.0.0 or later. Tick each line after you have looked at it yourself: every line says where to look and what "done" looks like. The how-to for each step is in the [README](../README.md).
+For version 1.3.0.0 or later. Tick each line after you have looked at it yourself: every line says where to look and what "done" looks like. The how-to for each step is in the [README](../README.md).
 
 Copy this file (or print it) for your own records. Don't write passwords or secrets in it.
 
@@ -63,8 +63,8 @@ Steps: [ROLE-BASED-ACCESS.md](ROLE-BASED-ACCESS.md).
 - [ ] **Each business unit exists**, one level under the root. The environment → **Business units**.
 - [ ] **Each business unit has an Entra security group** with the right members. Entra → **Groups**.
 - [ ] **Each group has a team in its own business unit.** The environment → **Teams**. *Done: team type Microsoft Entra ID Security Group, with only PPINV App User and PPINV Inventory Reader.*
-- [ ] **Environments are mapped.** Power Apps → **Tables** → **Environment BU mapping**. *Done: one row per environment, with Environment ID and Business unit filled in.*
-- [ ] **A sync has run since the mapping.** *Done: the environment's Business unit in the app is the mapped one.*
+- [ ] **Environments are mapped.** PP Inventory → **Admin** → **Environment access**. *Done: each team's environments show its business unit under **Who sees it**.*
+- [ ] **A sync has run since the mapping.** *Done: the status on **Environment access** is **Applied**.*
 - [ ] **A team member sees only their own data.** Sign in as a member in a private window and open the app. *Done: only that business unit's environments are listed, and the overview has only the **Summary** and **Copilot credits** tabs, and the menu has no **Connector catalogue** or **People**.*
 
 ## 8. After go-live

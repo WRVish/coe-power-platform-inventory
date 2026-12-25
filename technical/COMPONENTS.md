@@ -16,7 +16,7 @@ What is in the solution **PP Inventory Dashboard** (publisher **PPInventory**, p
 | Power Pages site (inventory) | `ppinv_pagessite` | Sync Power Pages Sites | One row per site |
 | Connector (catalogue) | `ppinv_connector` | Sync Environments; usage counts by Sync Connector Policies | Connectors with tier and usage |
 | Person (inventory) | `ppinv_principal` | Sync Environments; names also by the add-on | Owners and creators, account status, manager |
-| Environment BU mapping | `ppinv_envbumap` | **People** (main admins) | Which business unit an environment belongs to |
+| Environment BU mapping | `ppinv_envbumap` | The **Environment access** page (main admins) | Which business unit an environment belongs to |
 | Advanced connector policy | `ppinv_acpolicy` | Sync Connector Policies | One row per policy |
 | Connector policy by environment | `ppinv_connectorpolicy` | Sync Connector Policies | The policy of each environment |
 | Policy change | `ppinv_policychange` | Sync Connector Policies | What changed on a policy |
@@ -71,7 +71,7 @@ Settings are changed in the app (**Admin** → **Settings**); every setting with
 | Part | What it is |
 |---|---|
 | App **PP Inventory** and its site map | The app and its menu |
-| **UX Agent Project** (3) and **UX Agent Project File** (12) | The three custom pages. Don't edit them here; see [SCREENS.md](SCREENS.md#the-three-custom-pages). |
+| **UX Agent Project** (6) and **UX Agent Project File** (24) | The six custom pages. Don't edit them here; see [SCREENS.md](SCREENS.md#the-six-custom-pages). |
 | Web resources `ppinv_/icons/…` | Menu icons (SVG) |
 | Web resource `ppinv_/connectorusage.html` | The **Where it is used** list on a connector's page |
 | Web resource `ppinv_/propertiesviewer.html` | The readable view of an item's source properties |

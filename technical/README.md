@@ -2,7 +2,7 @@
 
 For the person who maintains or changes the app. Installing it? Use the [main README](../README.md) instead.
 
-Almost everything can be changed **by clicking in the portals**. No scripts, code or AI tools are needed, with one exception: the three custom pages (**Overview**, **Monthly report**, **Settings**) are code. See [SCREENS.md](SCREENS.md#the-three-custom-pages).
+Almost everything can be changed **by clicking in the portals**. No scripts, code or AI tools are needed, with one exception: the six custom pages (**Overview**, **Monthly report**, **Clean-up**, **Ownership**, **Environment access**, **Settings**) are code. See [SCREENS.md](SCREENS.md#the-six-custom-pages).
 
 | I want to… | Read |
 |---|---|

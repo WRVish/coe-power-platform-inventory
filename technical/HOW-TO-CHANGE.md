@@ -87,7 +87,7 @@ To go back, use **Version history** at the top of the editor.
 
 | To change | Where |
 |---|---|
-| Which environments a team sees | The mapping: [ROLE-BASED-ACCESS.md](../docs/ROLE-BASED-ACCESS.md) |
+| Which environments a team sees | The app's **Admin** → **Environment access** page: [ROLE-BASED-ACCESS.md](../docs/ROLE-BASED-ACCESS.md) |
 | Who is a main admin | Their role: [README, Install](../README.md#install) step 3 |
 | What a role may do | **Security roles** → the role → the table's row → set the level → **Save** |
 

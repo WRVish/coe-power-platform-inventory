@@ -7,6 +7,8 @@ What each menu item shows, what fills it, and where to change it. "List" means a
 | **Overview** → Overview | Custom page | Most tables | All flows | Everyone; teams see fewer tabs and only their own data |
 | **Overview** → Environments | List + item page | Inventory environment | Sync Environments | Everyone (own data) |
 | **Reports** → Monthly report | Custom page | Monthly snapshot, item tables | Monthly Snapshot | Main admins |
+| **Reports** → Clean-up | Custom page | Item tables | The type flows | Main admins |
+| **Reports** → Ownership | Custom page | Item tables, Person | The type flows, Sync Environments | Main admins |
 | **Apps** → Canvas apps, Code apps, Model-driven apps | List + item page | One table per type | The type's own flow | Everyone (own data) |
 | **Automation and agents** → Cloud flows, Agent flows, Copilot Studio agents | List + item page | One table per type | The type's own flow | Everyone (own data) |
 | **Sites** → Power Pages sites | List + item page | Power Pages site | Sync Power Pages Sites | Everyone (own data) |
@@ -19,9 +21,10 @@ What each menu item shows, what fills it, and where to change it. "List" means a
 | **Governance** → Environment groups | List + item page | Environment group | Sync Connector Policies | Main admins |
 | **Reference** → Connector catalogue | List + item page | Connector (catalogue) | Sync Environments; counts by Sync Connector Policies | Main admins |
 | **Reference** → Sync history | List + item page | Inventory sync run | Every sync flow | Everyone |
+| **Admin** → Environment access | Custom page | Environment BU mapping | The page itself; Sync Environments and the type flows apply it | Main admins |
 | **Admin** → Settings | Custom page | Inventory setting | The page itself | Main admins |
 
-**Environment BU mapping** has no menu item. Main admins edit it in Power Apps → **Tables**; see [ROLE-BASED-ACCESS.md](../docs/ROLE-BASED-ACCESS.md).
+The **Environment BU mapping** table has no list of its own in the menu: **Environment access** reads and writes it. See [ROLE-BASED-ACCESS.md](../docs/ROLE-BASED-ACCESS.md).
 
 ## Tabs of the main item pages
 
@@ -35,9 +38,9 @@ What each menu item shows, what fills it, and where to change it. "List" means a
 
 Every field on these pages is locked (read-only) on purpose.
 
-## The three custom pages
+## The six custom pages
 
-**Overview**, **Monthly report** and **Settings** are Power Apps *generative pages*. Their layout is code, not a form, so they can't be changed by dragging and clicking.
+**Overview**, **Monthly report**, **Clean-up**, **Ownership**, **Environment access** and **Settings** are Power Apps *generative pages*. Their layout is code, not a form, so they can't be changed by dragging and clicking.
 
 What you **can** do without touching them:
 - change the data they show, by changing the flows;
@@ -49,8 +52,11 @@ To change the page itself: app designer (see [HOW-TO-CHANGE.md](HOW-TO-CHANGE.md
 
 | Page | What the code does |
 |---|---|
-| Overview | Four tabs: **Summary**, **Governance**, **Copilot credits**, **Sync and data checks**. It counts rows itself and opens lists when you click a number. |
+| Overview | Four tabs: **Summary**, **Governance**, **Copilot credits**, **Sync and data checks**. It counts rows itself and opens lists when you click a card or a number. The credits card on **Summary** opens the **Copilot credits** tab. Days are counted in the time zone of the person's app settings, like the lists do. |
 | Monthly report | Reads the monthly snapshot, estimates earlier months from creation dates, and makes the Excel files. |
+| Clean-up | Reads only items unused for 90+ days and flows that are deactivated or suspended. Counts items without a last-used date separately. |
+| Ownership | Reads every item's owner (up to 50,000 per type) and compares it with the People list. |
+| Environment access | Adds, changes or removes rows in the Environment BU mapping table, and shows which changes still wait for the sync. |
 | Settings | Checks the limits, warns before a shorter period deletes history, and saves the settings row. |
 
 ## Lists the Overview opens by name
