@@ -2,7 +2,7 @@
 
 **A free, read-only Power Platform inventory for your whole tenant: every environment, Power App, Power Automate flow and Copilot Studio agent, synced nightly into Dataverse and shown in a model-driven app with business-unit security. Needs only the Global Reader role.**
 
-**Version 1.1.0.0** · [Download](#what-you-need) · [Before you import](#before-you-import) · [Install](#install) · [Business-unit views](docs/ROLE-BASED-ACCESS.md) · [Troubleshooting](#troubleshooting) · [FAQ](#faq)
+**Version 1.2.0.0** ([what's new](CHANGELOG.md)) · [Download](#what-you-need) · [Before you import](#before-you-import) · [Install](#install) · [Business-unit views](docs/ROLE-BASED-ACCESS.md) · [Troubleshooting](#troubleshooting) · [FAQ](#faq) · [Technical guide](technical/README.md)
 
 📺 **[Watch the full setup video](https://youtu.be/Q3mxCpfYFNA)** (13 minutes, with chapters) · 📖 **[Read the blog post](https://www.wrvishnu.com/power-platform-inventory-dashboard/)** (what it does and how it works)
 
@@ -16,9 +16,9 @@
 A small, read-only **Power Platform inventory** for your tenant: environments, canvas, code and model-driven apps, cloud and agent flows, Copilot Studio agents, Power Pages sites and the connector catalogue, synced every night into Dataverse and shown in a model-driven app with **business-unit security**.
 
 - It needs **no Global Admin or Power Platform Admin role**: the inventory is read by a service account with only **Global Reader**.
-- It installs **entirely in the portals**: import one solution, then a few clicks in the Power Platform admin center. No scripts, no PowerShell, no custom connector.
+- It installs **entirely in the portals**: import one solution, then a few clicks in the Power Platform admin center. No scripts, no PowerShell. (Only the optional [Microsoft 365 credits add-on](docs/M365-COPILOT-ADDON.md) uses a custom connector, which you import the same way.)
 
-> **Note:** this solution has been tested in a small demo tenant (12 environments, about 240 items). A full portal-only install into a new environment, including a business-unit team member signing in, was tested with version 1.0.9.2; this version, 1.1.0.0, was tested as an upgrade, not yet as a new installation. The video and most screenshots show 1.0.9.2 or earlier; the installation steps are the same. It is designed for large tenants (no row limits, paged reads, writes only changes), but it **has not been tested with a large tenant**. Try it in a test environment first.
+> **Note:** this solution has been tested in a small demo tenant (12 environments, about 240 items). A full portal-only install into a new environment, including a business-unit team member signing in, was tested with version 1.0.9.2; this version, 1.2.0.0, was tested as an upgrade, not yet as a new installation. The video shows 1.0.9.2; the installation steps are the same. It is designed for large tenants (no row limits, paged reads, writes only changes), but it **has not been tested with a large tenant**. Try it in a test environment first.
 
 > Community project, **not affiliated with or supported by Microsoft**. It is not the Microsoft CoE Starter Kit.
 
@@ -42,7 +42,7 @@ A small, read-only **Power Platform inventory** for your tenant: environments, c
 2. They write the data into Dataverse through **one app registration**: a Dataverse application user whose role can write only the inventory tables.
 3. People open the **PP Inventory** app. Dataverse security decides what each person sees.
 
-Flows (all in the solution, scheduled, times in UTC):
+Flows (scheduled, times in UTC). What each one does step by step: [technical/FLOWS.md](technical/FLOWS.md).
 
 | Flow | When | What it does |
 |---|---|---|
@@ -50,6 +50,7 @@ Flows (all in the solution, scheduled, times in UTC):
 | PPINV - Sync Canvas Apps, Code Apps, Model-driven Apps, Cloud Flows, Agent Flows, Agents, Power Pages Sites | 18:30 | One flow per type. Each waits for that night's environment sync, then syncs its type. If the environment sync failed, it records **Skipped** instead of writing against old data. |
 | PPINV - Sync Copilot Credits (preview) | Daily 20:00 | Copilot Studio credits per agent, environment and tenant, as monthly totals with daily detail. See [Copilot credits](#copilot-credits-preview). |
 | PPINV - Sync Connector Policies | 20:30 | The tenant's advanced connector policies and the environments they apply to, compared with the connectors in use; how many items use each connector; what changed on a policy; environment groups and their rules. |
+| PPINV - Microsoft 365 Copilot Credits ([optional add-on](docs/M365-COPILOT-ADDON.md)) | 20:30 | Credits of Cowork and other Microsoft 365 Copilot services, from Microsoft Graph. |
 | PPINV - Monthly Snapshot | 21:30 | One row per month, environment and item type: total, new, no longer found, unused 90+ days, no owner, premium. The current month is updated every night, then kept. Also deletes history older than your [settings](#settings). |
 | PPINV - Sync Alerts | 22:00 | One email when a sync needs attention, and a separate one before the sync's client secret expires. Off until you set an address. See [Sync alerts](#sync-alerts). |
 
@@ -93,11 +94,13 @@ After each sync, the flow also asks Microsoft's inventory for its own count and 
 
 ### Copilot credits (preview)
 
+**The main solution reads Copilot Studio credits only.** For the credits used by Cowork and other Microsoft 365 Copilot services, install the [optional add-on](docs/M365-COPILOT-ADDON.md). The tab then shows both, and an overall total. Without the add-on, that total is Copilot Studio only.
+
 Once a day, a flow reads Microsoft's [Copilot credit usage reports](https://learn.microsoft.com/power-platform/admin/programmability-tutorial-download-copilot-credit-usage-reports) through the same Global Reader connection and stores them in three steps: wait until each report is complete, save it to a staging table and check it, then update the real tables. If a check fails, the real tables stay as they were.
 
 | Level | Where in the app | Who sees it |
 |---|---|---|
-| Whole tenant | Overview → **Copilot credits** tab | Main admins only. Teams see the total of their own environments there. |
+| Whole tenant (Copilot Studio) | Overview → **Copilot credits** tab | Main admins only. Teams see the total of their own environments there. |
 | Environment | Environment page → **Copilot credits** tab | Main admins, and teams for their own environments |
 | Agent | Agent page → **Copilot credits** tab, with feature, channel, knowledge source, tool and model per day | Same as environment |
 
@@ -116,15 +119,19 @@ Set the alert email in the app's [Settings](#settings) (several: separate with `
 
 ## Screenshots
 
-Names in the screenshots are replaced with sample names. They were taken on an earlier version, so newer pages (Copilot credits, People, connector policies, trends) aren't shown, and the overview looks different now.
+Names in the screenshots are replaced with sample names.
 
-| Environment list, with business unit and item counts | One environment, with a tab per item type |
+| Copilot credits | Monthly report |
 |---|---|
-| ![Environment list](docs/images/environments.jpg) | ![Cloud flows of one environment](docs/images/environment-cloud-flows.jpg) |
+| ![Copilot credits for the whole tenant](docs/images/copilot-credits.jpg) | ![Monthly report with a 12-month trend](docs/images/monthly-report.jpg) |
 
-| Sync history: every run with its type, status and counts |
-|---|
-| ![Sync history](docs/images/sync-history.jpg) |
+| Settings | One environment, with a tab per item type (earlier version) |
+|---|---|
+| ![Settings page](docs/images/settings.jpg) | ![Cloud flows of one environment](docs/images/environment-cloud-flows.jpg) |
+
+| Environment list (earlier version) | Sync history (earlier version) |
+|---|---|
+| ![Environment list](docs/images/environments.jpg) | ![Sync history](docs/images/sync-history.jpg) |
 
 ## Licences
 
@@ -141,7 +148,7 @@ Names in the screenshots are replaced with sample names. They were taken on an e
 | Option | How it works | Advantages | Best for |
 |---|---|---|---|
 | **Power Automate Premium** (per user) | The flows run on their owner's licence | No extra cost if the owner already has it | Small tenants and trials. The flows share the owner's daily action limit and stop if the owner leaves or loses the licence. |
-| **Power Automate Process** | Assigned to the flows themselves. One licence can cover a **flow group** of up to 25 solution-aware flows, so one licence covers all 12. | Independent of any person; 250,000 actions a day; works when the app registration owns the flows (optional C) | **Recommended for large tenants** |
+| **Power Automate Process** | Assigned to the flows themselves. One licence can cover a **flow group** of up to 25 solution-aware flows, so one licence covers all 12, and the add-on's flow too. | Independent of any person; 250,000 actions a day; works when the app registration owns the flows (optional C) | **Recommended for large tenants** |
 
 **Service account and app registration:** no licence. The service account ran with none assigned in testing; application users don't take licences.
 
@@ -154,7 +161,7 @@ Before go-live, check who still needs a licence: Power Platform admin center →
 | Rights to create a user and an app registration in Entra, and to assign the **Global Reader** role | Assigning Global Reader needs a **Privileged Role Administrator** or **Global Administrator**. If you don't have it, ask your Entra admin for steps 2 and 3 below. |
 | An environment with Dataverse where you are **System Administrator** (or rights to create one) | Power Platform admin, or an environment maker if your tenant allows environment creation |
 | **Power Automate Premium** for the flow owner (or a **Process** licence for the flows), and **Power Apps Premium**, per app or pay-as-you-go for everyone who opens the app | See [Licences](#licences) |
-| The managed solution file | This repository: open `solution/PPInventoryDashboard_1_1_0_0_managed.zip` → **Download raw file** (or **Code** → **Download ZIP** and unzip) |
+| The managed solution file | This repository: open `solution/PPInventoryDashboard_1_2_0_0_managed.zip` → **Download raw file** (or **Code** → **Download ZIP** and unzip) |
 
 No PowerShell, CLI or scripts are needed anywhere.
 
@@ -297,12 +304,14 @@ A flow can keep the old value of an environment variable until you turn the flow
 
 - **Schedule:** the environment sync runs daily at 18:00 UTC and the type flows at 18:30 UTC. Credits sync daily at 20:00 UTC, connector policies at 20:30 UTC, the monthly snapshot at 21:30 UTC, and alerts are checked daily at 22:00 UTC. To change the time, open the flow in the solution → **Edit** → **Recurrence**.
 - **Check health:** the first line of the app's overview says whether the latest sync of every type succeeded; its **Sync and data checks** tab lists each one with a green tick, an orange warning or a red error; **Sync history** has every run with a link to the flow run.
-- **Renew the app registration secret before it expires:** Entra → the app registration → **Certificates & secrets** → **New client secret**. Then Power Automate → **Connections** → the Dataverse service-principal connection → **Edit** → paste the new secret → **Save**. Delete the old secret afterwards, and put the new date in the app's **Settings**; the solution can't read it from Entra.
+- **Renew secrets before they expire:** update the secret **in the connection**, then the expiry date in the app's **Settings**. Click by click, also for the add-on and the service account: [docs/SECRETS-AND-MAINTENANCE.md](docs/SECRETS-AND-MAINTENANCE.md).
 - **People leaving:** if the person who imported the flows leaves, the flows stop with their licence. Do optional C or use a Process licence before that happens.
 
 ## Upgrading
 
-Download the newer managed zip and import it the same way (Solutions → **Import solution**). The wizard detects the upgrade; your connections, environment variables, roles, mapping and data are kept. Tested from 1.0.4.0 to 1.0.5.0, from 1.0.5.0 to 1.0.6.0, from 1.0.6.0 to 1.0.7.0, from 1.0.7.0 to 1.0.8.0, from 1.0.8.0 to 1.0.9.0, from 1.0.9.0 to 1.0.9.1, from 1.0.9.1 to 1.0.9.2, from 1.0.9.2 to 1.0.9.3, and from 1.0.9.3 to 1.1.0.0. **After every upgrade, open the solution → Cloud flows and check that all 12 are On.** An upgrade can leave a flow off when it tries to start it before a new table or column is ready; turning it on by hand then works.
+Download the newer managed zip and import it the same way (Solutions → **Import solution**). The wizard detects the upgrade; your connections, environment variables, roles, mapping and data are kept. Tested from 1.0.4.0 to 1.0.5.0, from 1.0.5.0 to 1.0.6.0, from 1.0.6.0 to 1.0.7.0, from 1.0.7.0 to 1.0.8.0, from 1.0.8.0 to 1.0.9.0, from 1.0.9.0 to 1.0.9.1, from 1.0.9.1 to 1.0.9.2, from 1.0.9.2 to 1.0.9.3, from 1.0.9.3 to 1.1.0.0, and from 1.1.0.0 to 1.2.0.0. **After every upgrade, open the solution → Cloud flows and check that all 12 are On.** An upgrade can leave a flow off when it tries to start it before a new table or column is ready; turning it on by hand then works.
+
+**Coming from 1.1.0.0:** nothing has to be set again. In our test all 12 flows stayed on. The [Microsoft 365 credits add-on](docs/M365-COPILOT-ADDON.md) is new and optional.
 
 **Coming from 1.0.9.3 or earlier:** the next environment sync creates the app's [Settings](#settings) from your environment variables; after that, change values on the page. Check **Alert email** and **Secret expiry date** there. The [Monthly report](#monthly-report) starts with the current month. In our test all 12 flows were on after the upgrade.
 
@@ -332,9 +341,11 @@ Download the newer managed zip and import it the same way (Solutions → **Impor
 | Power Pages sites stay at 0 | The tenant has no Power Pages sites, or Microsoft's Power Pages inventory (preview) isn't available in your region yet | Check Power Platform admin center → **Manage** → **Inventory** for sites; see [Limitations](#limitations). |
 | Right after an upgrade, a new page says "You do not have permission to access these records", or opens with only a name and an owner | Your browser or Dataverse still uses what it saved before the upgrade | Reload the page. If it stays, wait and try again later, or use a private browser window. |
 | The app opens empty or with "You don't have permission" | Missing **PPINV App User** or a reading role, or no licence | Install step 3 (main admins) or the business-unit guide (teams). |
-| Flows stop after a few months | The app registration secret expired, or the owner lost their licence | See [Running it](#running-it). |
+| Flows stop after a few months | The app registration secret expired, or the owner lost their licence | [Renew the secret](docs/SECRETS-AND-MAINTENANCE.md#1-the-dataverse-secret), or see [Running it](#running-it). |
 
 ## Uninstall
+
+If you installed the Microsoft 365 credits add-on, [remove it](docs/M365-COPILOT-ADDON.md#remove-it) first.
 
 1. Power Apps → the inventory environment → **Solutions** → **PP Inventory Dashboard** → **Delete**. This removes the flows, app, roles, tables and all inventory data.
 2. Power Automate → **Connections**: delete the four PPINV connections.
@@ -343,10 +354,11 @@ Download the newer managed zip and import it the same way (Solutions → **Impor
 
 ## Security
 
-- **Least privilege throughout.** The service account has Global Reader only. The app registration has no API permissions. Its Dataverse role can write only the inventory tables. It can delete only temporary rows and old history (snapshots, daily totals, sync history, policy changes, credits) past your [retention settings](#settings), never inventory rows.
+- **Least privilege throughout.** The service account has Global Reader only. The sync's app registration has no API permissions. Its Dataverse role can write only the inventory tables. It can delete only temporary rows and old history (snapshots, daily totals, sync history, policy changes, credits) past your [retention settings](#settings), never inventory rows.
 - **Read-only app.** Readers and main admins can only read the inventory, so the app shows them no New, Edit or Delete buttons there, and every form field is locked. Main admins can change two things: the environment-to-business-unit mapping and the app's [Settings](#settings). A System Administrator of the environment still sees New and Delete in the lists, because that role can change any table: don't use them. Main admins can also export views to Excel.
 - **Business-unit security** (optional A). Each environment and its items are owned by the business unit the environment is mapped to.
 - **No secrets in the solution.** The connections hold the credentials.
+- **The optional add-on** uses its own app registration, with one or two read-only Microsoft Graph permissions. Its data, which can include usage per person, is visible to main admins only.
 
 ## Limitations
 
@@ -362,10 +374,15 @@ Download the newer managed zip and import it the same way (Solutions → **Impor
 
 | Path | Contents |
 |---|---|
-| `solution/` | The solution: `_managed.zip` to install, the unmanaged zip only if you want to change it |
-| `docs/ROLE-BASED-ACCESS.md` | Business-unit views, step by step |
+| `solution/PPInventoryDashboard_…` | The main solution: `_managed.zip` to install, the other one only if you want to change it |
+| `solution/PPInventoryGraphConnector_…`, `solution/PPInventoryM365AddOn_…` | The optional Microsoft 365 credits add-on: connector first, then the flow |
 | `docs/SETUP-CHECKLIST.md` | Tick-box checks for a finished setup |
-| `docs/images/` | Architecture diagram and screenshots |
+| `docs/ROLE-BASED-ACCESS.md` | Business-unit views, step by step |
+| `docs/APP-REGISTRATIONS.md` | The app registrations: how to create them, exact permissions |
+| `docs/SECRETS-AND-MAINTENANCE.md` | Renewing secrets and sign-ins, yearly routine |
+| `docs/M365-COPILOT-ADDON.md` | The optional add-on |
+| `technical/` | For whoever maintains or changes the app: components, screens, flows, how to change things in the portals, releasing, troubleshooting |
+| `CHANGELOG.md` | What changed in each version |
 
 ## FAQ
 
@@ -373,7 +390,7 @@ Download the newer managed zip and import it the same way (Solutions → **Impor
 Use a service account with only the Entra **Global Reader** role. The Power Platform inventory API (through the Microsoft connector "Power Platform for Admins V2") accepts Global Reader for tenant-wide reads, and this solution syncs the results into Dataverse every night.
 
 ### Does it use Microsoft Graph or a custom connector?
-No. It uses only standard Microsoft connectors: Power Platform for Admins V2, Office 365 Users, Microsoft Dataverse and Office 365 Outlook (for alerts). The app registration has no API permissions.
+The main solution uses neither: only standard Microsoft connectors (Power Platform for Admins V2, Office 365 Users, Microsoft Dataverse, and Office 365 Outlook for alerts), and its app registration has no API permissions. The [optional add-on](docs/M365-COPILOT-ADDON.md) for Microsoft 365 Copilot credits uses both: one custom connector, **PPINV Graph Token**, and one or two read-only Graph permissions.
 
 ### Does this replace the Microsoft CoE Starter Kit?
 No. It is a small, focused inventory that reads the tenant with only Global Reader. The CoE Starter Kit covers far more (governance processes, nurture, audit) but needs admin rights and more setup. You can use both.
@@ -389,6 +406,9 @@ Partly. It lists the tenant's **advanced connector policies**, the environments 
 
 ### Can each team see only its own environments?
 Yes. Map each environment to a Dataverse business unit; people in that business unit's Entra group see only those environments and their items. Main admins see everything. See [docs/ROLE-BASED-ACCESS.md](docs/ROLE-BASED-ACCESS.md).
+
+### Can I change the app myself without writing code?
+Mostly, yes. Menus, lists, item pages, columns, roles and flows are edited in the portals, and the [technical guide](technical/README.md) shows where. The Overview, Monthly report and Settings pages are the exception: they are code.
 
 ### Which licences do I need?
 Power Automate Premium for the flow owner, or a Process licence for the flows (recommended for large tenants), and Power Apps Premium, per app or pay-as-you-go for everyone who opens the app. See [Licences](#licences).

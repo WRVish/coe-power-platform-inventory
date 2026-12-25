@@ -1,6 +1,6 @@
 # Setup checklist
 
-For version 1.1.0.0 or later. Tick each line after you have looked at it yourself: every line says where to look and what "done" looks like. The how-to for each step is in the [README](../README.md).
+For version 1.2.0.0 or later. Tick each line after you have looked at it yourself: every line says where to look and what "done" looks like. The how-to for each step is in the [README](../README.md).
 
 Copy this file (or print it) for your own records. Don't write passwords or secrets in it.
 
@@ -46,7 +46,17 @@ Copy this file (or print it) for your own records. Don't write passwords or secr
 - [ ] **Connector policies**: run **PPINV - Sync Connector Policies** once, after the 7 types. *Done: Sync history says Succeeded, **Policy by environment** lists every environment, and **Connector catalogue** opens on the connectors in use with their counts.* **Skipped** means your service account may not read them; the inventory still works. An empty **Connector policies** page means your tenant has no advanced connector policy. **Policy changes** stays empty until something changes. **Environment groups** lists the groups you see in the admin center.
 - [ ] **Alerts reach you.** In the app: **Admin** → **Settings** → **Alert email**. Also fill in the environment variable **ppinv_AlertEmail**, the backup address. *Done: both addresses are right. An email comes only when a sync needs attention.*
 
-## 6. Business-unit views (optional)
+## 6. Microsoft 365 credits add-on (optional)
+
+Steps: [M365-COPILOT-ADDON.md](M365-COPILOT-ADDON.md).
+
+- [ ] **Its own app registration has only the Graph permissions you chose.** Entra → the app → **API permissions**. *Done: one or two `CopilotCostManagement` permissions, type Application, both **Granted**; no User.Read.*
+- [ ] **The connection works.** Power Automate → **Connections**. *Done: **PPINV Graph Token** says Connected.*
+- [ ] **The flow is On and worked.** *Done: **Sync history** has a Succeeded row for Microsoft 365 Copilot credits.*
+- [ ] **The figure is right.** *Done: **Other Copilot credits** matches Microsoft 365 admin center → **Copilot** → **Cost management**.*
+- [ ] **Its secret's expiry date is in your calendar.** The app doesn't remind you of this one. Expires on: ____________
+
+## 7. Business-unit views (optional)
 
 Steps: [ROLE-BASED-ACCESS.md](ROLE-BASED-ACCESS.md).
 
@@ -57,8 +67,8 @@ Steps: [ROLE-BASED-ACCESS.md](ROLE-BASED-ACCESS.md).
 - [ ] **A sync has run since the mapping.** *Done: the environment's Business unit in the app is the mapped one.*
 - [ ] **A team member sees only their own data.** Sign in as a member in a private window and open the app. *Done: only that business unit's environments are listed, and the overview has only the **Summary** and **Copilot credits** tabs, and the menu has no **Connector catalogue** or **People**.*
 
-## 7. After go-live
+## 8. After go-live
 
 - [ ] **The secret's expiry date is entered.** In the app: **Admin** → **Settings** → **Secret expiry date**. *Done: after the next environment sync, the overview's **Sync and data checks** tab shows the date and the days left.*
 - [ ] **You know what happens if the flow owner leaves.** *Done: a Process licence, or flows owned by the app registration (README, optional C).*
-- [ ] **Someone owns the yearly secret renewal.** Name: ____________
+- [ ] **Someone owns the yearly secret renewal** and knows [the steps](SECRETS-AND-MAINTENANCE.md). Name: ____________

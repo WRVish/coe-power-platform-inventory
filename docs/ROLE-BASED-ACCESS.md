@@ -22,7 +22,7 @@ There are two levels:
 |---|---|---|
 | PPINV App User | Everyone who opens the app | Opening the PP Inventory app (basic platform rights only). It gives no inventory data on its own. |
 | PPINV Inventory Reader | Business-unit teams | Reading inventory rows **in the team's own business unit**, plus Copilot credits for the unit's environments and agents, and sync history. No create, edit or delete. |
-| PPINV Inventory Main Admin | Main admins | Reading **all** inventory rows, the People, Trends, Connector policies, Policy by environment, Policy changes and Environment groups pages, the connector catalogue with its usage counts and the tenant credit totals, the Monthly report, exporting to Excel, changing the app's Settings, and maintaining the **Environment BU mapping** table (add and edit). No create, edit or delete on inventory rows. |
+| PPINV Inventory Main Admin | Main admins | Reading **all** inventory rows, the People, Trends, Connector policies, Policy by environment, Policy changes and Environment groups pages, the connector catalogue with its usage counts and the tenant credit totals (with the add-on also other Copilot credits, per service and per person), the Monthly report, exporting to Excel, changing the app's Settings, and maintaining the **Environment BU mapping** table (add and edit). No create, edit or delete on inventory rows. |
 | PPINV Inventory Sync | The app registration only | Creating, updating and assigning inventory rows. It can delete only temporary rows and old history past the retention settings, never inventory rows. Never give it to people. |
 
 Readers and main admins can only read the inventory, so the app shows them no New, Edit or Delete buttons there.
@@ -42,7 +42,7 @@ You need to be a System Administrator of the inventory environment and able to c
 5. **Give main admins their access.** Either per person (the environment → **Users** → select the person → **Manage security roles** → **PPINV App User** and **PPINV Inventory Main Admin**), or with a group team in the **root** business unit holding those two roles.
 6. **Map environments to business units** (main admins or a System Administrator). Power Apps (make.powerapps.com) → the inventory environment → **Tables** → select **All** (the table isn't listed under Recommended) → **Environment BU mapping** → **Edit** → the arrow next to **New row** → **New row using form**:
    - **Environment name**: any label, for example the environment's display name.
-   - **Environment ID**: the environment's ID (a GUID). The app shows it on each environment's **Technical** tab; the admin center shows it in the environment's URL and details.
+   - **Environment ID**: the environment's ID (a GUID). The app shows it on each environment's **Technical details** tab; the admin center shows it in the environment's URL and details.
    - **Business unit**: Finance.
    - **Save**. One row per environment.
 7. **Apply it.** The next nightly sync moves each mapped environment and then its items. To apply it now: Power Automate → **Solutions** → **PP Inventory Dashboard** → **Objects** → **Cloud flows** → **PPINV - Sync Environments** → **Run**; when it finishes, run the type flows.

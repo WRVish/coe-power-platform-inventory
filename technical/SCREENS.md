@@ -1,0 +1,69 @@
+# Screens
+
+What each menu item shows, what fills it, and where to change it. "List" means a Dataverse view, "item page" a Dataverse form; both are edited by clicking. See [HOW-TO-CHANGE.md](HOW-TO-CHANGE.md).
+
+| Menu | Kind | Table | Filled by | Who sees it |
+|---|---|---|---|---|
+| **Overview** → Overview | Custom page | Most tables | All flows | Everyone; teams see fewer tabs and only their own data |
+| **Overview** → Environments | List + item page | Inventory environment | Sync Environments | Everyone (own data) |
+| **Reports** → Monthly report | Custom page | Monthly snapshot, item tables | Monthly Snapshot | Main admins |
+| **Apps** → Canvas apps, Code apps, Model-driven apps | List + item page | One table per type | The type's own flow | Everyone (own data) |
+| **Automation and agents** → Cloud flows, Agent flows, Copilot Studio agents | List + item page | One table per type | The type's own flow | Everyone (own data) |
+| **Sites** → Power Pages sites | List + item page | Power Pages site | Sync Power Pages Sites | Everyone (own data) |
+| **Copilot credits** → Credits by month, Credits by day | List + item page | Copilot credits (monthly), (daily) | Sync Copilot Credits | Everyone (own data) |
+| **Governance** → People | List + item page | Person | Sync Environments | Main admins |
+| **Governance** → Trends and data checks | List + item page | Inventory daily summary | Environment and type flows | Main admins |
+| **Governance** → Connector policies | List + item page | Advanced connector policy | Sync Connector Policies | Main admins |
+| **Governance** → Policy by environment | List + item page | Connector policy by environment | Sync Connector Policies | Main admins |
+| **Governance** → Policy changes | List + item page | Policy change | Sync Connector Policies | Main admins |
+| **Governance** → Environment groups | List + item page | Environment group | Sync Connector Policies | Main admins |
+| **Reference** → Connector catalogue | List + item page | Connector (catalogue) | Sync Environments; counts by Sync Connector Policies | Main admins |
+| **Reference** → Sync history | List + item page | Inventory sync run | Every sync flow | Everyone |
+| **Admin** → Settings | Custom page | Inventory setting | The page itself | Main admins |
+
+**Environment BU mapping** has no menu item. Main admins edit it in Power Apps → **Tables**; see [ROLE-BASED-ACCESS.md](../docs/ROLE-BASED-ACCESS.md).
+
+## Tabs of the main item pages
+
+| Page | Tabs |
+|---|---|
+| Environment | Overview, one tab per item type, Copilot credits, Technical details |
+| Cloud flow | Summary, Connectors, Technical details |
+| Copilot Studio agent | Summary, Connectors and sharing, Copilot credits, Technical details |
+| Person | Person, then one tab per item type |
+| Advanced connector policy | Environments, Allowed connectors, Changes, Details |
+
+Every field on these pages is locked (read-only) on purpose.
+
+## The three custom pages
+
+**Overview**, **Monthly report** and **Settings** are Power Apps *generative pages*. Their layout is code, not a form, so they can't be changed by dragging and clicking.
+
+What you **can** do without touching them:
+- change the data they show, by changing the flows;
+- change limits, alerts and time zone on the **Settings** page;
+- rename or move their menu item;
+- add your own list, chart or dashboard next to them.
+
+To change the page itself: app designer (see [HOW-TO-CHANGE.md](HOW-TO-CHANGE.md#open-the-app-designer)) → select the page → **Code** → **Edit**. The same screen has a chat where you describe the change to Microsoft's AI. Microsoft offers this editor only in [some regions](https://learn.microsoft.com/power-apps/maker/model-driven-apps/generative-pages#frequently-asked-questions). Copy the current code to a file first, and let only one person edit at a time.
+
+| Page | What the code does |
+|---|---|
+| Overview | Four tabs: **Summary**, **Governance**, **Copilot credits**, **Sync and data checks**. It counts rows itself and opens lists when you click a number. |
+| Monthly report | Reads the monthly snapshot, estimates earlier months from creation dates, and makes the Excel files. |
+| Settings | Checks the limits, warns before a shorter period deletes history, and saves the settings row. |
+
+## Lists the Overview opens by name
+
+Clicking a number on the Overview opens a list **with exactly this name**. You can change the columns and the sorting, but keep the name and the filter; otherwise the link or the number is wrong.
+
+- For Canvas apps, Code apps, Model-driven apps, Cloud flows, Agent flows and Copilot Studio agents: every list that starts with the type's name, for example **Cloud flows in inventory** or **Cloud flows unused for 90+ days**.
+- Environments: **Environments in inventory**, **Environments by item count**, **Environments created in the last 30 days**.
+- Copilot credits: **Copilot credits by agent**, **by environment**, **by day**.
+- Governance: **Connectors in use**, **Connectors in use that the policy doesn't allow**, and the People lists that start with **Owners** or **Guest owners**.
+
+Safest: don't rename an existing list. Use **Save As** to make your own.
+
+## Limits built into the app
+
+"Unused" means 90 days and "new" means 30 days. These numbers are in the lists' filters and in the Overview and Monthly report pages, so changing only one of them makes the numbers disagree.
