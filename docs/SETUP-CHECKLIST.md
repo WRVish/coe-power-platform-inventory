@@ -72,3 +72,7 @@ Steps: [ROLE-BASED-ACCESS.md](ROLE-BASED-ACCESS.md).
 - [ ] **The secret's expiry date is entered.** In the app: **Admin** → **Settings** → **Secret expiry date**. *Done: after the next environment sync, the overview's **Sync and data checks** tab shows the date and the days left.*
 - [ ] **You know what happens if the flow owner leaves.** *Done: a Process licence, or flows owned by the app registration (README, optional C).*
 - [ ] **Someone owns the yearly secret renewal** and knows [the steps](SECRETS-AND-MAINTENANCE.md). Name: ____________
+
+---
+
+By **Vishnuprasad WR** · 🌐 [wrvishnu.com](https://www.wrvishnu.com) · [Blog post about this solution](https://www.wrvishnu.com/power-platform-inventory-dashboard/)

@@ -38,3 +38,7 @@ Newest first. How to upgrade: [README](README.md#upgrading).
 
 ## 1.0.5.0
 - Business-unit mapping fixed: the sync may assign rows, and the mapping form shows all fields.
+
+---
+
+By **Vishnuprasad WR** · 🌐 [wrvishnu.com](https://www.wrvishnu.com) · [Blog post about this solution](https://www.wrvishnu.com/power-platform-inventory-dashboard/)

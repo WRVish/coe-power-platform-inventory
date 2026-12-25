@@ -50,3 +50,7 @@ Without the second permission, the tenant totals work and the list per person st
 - Don't put a secret in a flow, an environment variable, the app's Settings, an email or a document. It belongs in the connection, and in your password manager.
 - Don't add other permissions "just in case".
 - Don't give the application user another Dataverse role.
+
+---
+
+By **Vishnuprasad WR** · 🌐 [wrvishnu.com](https://www.wrvishnu.com) · [Blog post about this solution](https://www.wrvishnu.com/power-platform-inventory-dashboard/)

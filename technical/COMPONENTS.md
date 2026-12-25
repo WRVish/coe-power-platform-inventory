@@ -84,3 +84,7 @@ Two more solutions, installed only if you want Microsoft 365 Copilot credits: [M
 |---|---|
 | PP Inventory - Graph connector (optional) | The custom connector |
 | PP Inventory - Microsoft 365 Copilot credits (optional) | The flow, its connection reference and the tenant ID variable |
+
+---
+
+By **Vishnuprasad WR** · 🌐 [wrvishnu.com](https://www.wrvishnu.com) · [Blog post about this solution](https://www.wrvishnu.com/power-platform-inventory-dashboard/)

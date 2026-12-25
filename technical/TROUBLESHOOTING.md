@@ -32,3 +32,7 @@ Setup problems are in the [README](../README.md#troubleshooting). This page is a
 
 - If a read fails on page 2 or later of a large inventory, the step can be tried many times before the run ends as failed. Cancel the run and start it again.
 - Two connectors return **preview** or **beta** data: Copilot credits, and Microsoft Graph in the add-on. If one of them suddenly fails, check Microsoft Learn for a change first.
+
+---
+
+By **Vishnuprasad WR** · 🌐 [wrvishnu.com](https://www.wrvishnu.com) · [Blog post about this solution](https://www.wrvishnu.com/power-platform-inventory-dashboard/)

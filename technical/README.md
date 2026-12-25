@@ -39,3 +39,7 @@ Your changes aren't part of this repository's next version. Keep a list of them,
 | Give people the **PPINV Inventory Sync** role, or give that role delete rights on inventory tables | It is for the app registration only. The design never deletes inventory rows. |
 | Edit inventory rows by hand | The next sync overwrites them. |
 | Put a secret, password, tenant ID or email address in a flow step | Use a connection, a setting or an environment variable. |
+
+---
+
+By **Vishnuprasad WR** · 🌐 [wrvishnu.com](https://www.wrvishnu.com) · [Blog post about this solution](https://www.wrvishnu.com/power-platform-inventory-dashboard/)

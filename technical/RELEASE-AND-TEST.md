@@ -46,3 +46,7 @@ Never delete the solution from the live environment to go back: that deletes all
 - [ ] The run history shows no secret or token.
 
 System Administrators see and can do everything, so testing only as one proves nothing about access.
+
+---
+
+By **Vishnuprasad WR** · 🌐 [wrvishnu.com](https://www.wrvishnu.com) · [Blog post about this solution](https://www.wrvishnu.com/power-platform-inventory-dashboard/)

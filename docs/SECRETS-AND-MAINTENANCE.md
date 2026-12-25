@@ -58,3 +58,7 @@ See [Upgrading](../README.md#upgrading). Order when you use the add-on: main sol
 - [ ] Main admins and teams still have the right members
 - [ ] The person or licence behind the flows is still valid ([README, optional C](../README.md#c-flows-owned-by-the-app-registration-production-hardening))
 - [ ] The backup alert address still exists
+
+---
+
+By **Vishnuprasad WR** · 🌐 [wrvishnu.com](https://www.wrvishnu.com) · [Blog post about this solution](https://www.wrvishnu.com/power-platform-inventory-dashboard/)

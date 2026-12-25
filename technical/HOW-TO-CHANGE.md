@@ -106,3 +106,7 @@ The Overview and Monthly report don't show a new table by themselves: they are c
 ## Change the alert email's text
 
 **Cloud flows** → **PPINV - Sync Alerts** → **Edit** → the steps **Send alert**, **Send secret alert** and **Send backup alert**. The address comes from **Admin** → **Settings**, not from the flow.
+
+---
+
+By **Vishnuprasad WR** · 🌐 [wrvishnu.com](https://www.wrvishnu.com) · [Blog post about this solution](https://www.wrvishnu.com/power-platform-inventory-dashboard/)

@@ -66,3 +66,7 @@ The seven type flows have the same steps. The end of each step name is the type;
 ## Who the flows belong to
 
 A flow runs only while its owner is active and licensed. See [README, optional C](../README.md#c-flows-owned-by-the-app-registration-production-hardening).
+
+---
+
+By **Vishnuprasad WR** · 🌐 [wrvishnu.com](https://www.wrvishnu.com) · [Blog post about this solution](https://www.wrvishnu.com/power-platform-inventory-dashboard/)

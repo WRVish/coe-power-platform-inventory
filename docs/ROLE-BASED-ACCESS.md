@@ -76,3 +76,7 @@ You need to be a System Administrator of the inventory environment and able to c
 - Changes show after the next sync, not immediately.
 - Two levels only: the root and one level below it.
 - Turn on auditing (README, optional B) to record who changed the mapping.
+
+---
+
+By **Vishnuprasad WR** · 🌐 [wrvishnu.com](https://www.wrvishnu.com) · [Blog post about this solution](https://www.wrvishnu.com/power-platform-inventory-dashboard/)

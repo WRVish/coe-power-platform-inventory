@@ -63,3 +63,7 @@ Only services that Microsoft reports are listed. In our tenant that is Cowork.
 3. Delete the app registration in Entra.
 
 Credits already stored stay until the retention limits in **Settings** remove them.
+
+---
+
+By **Vishnuprasad WR** · 🌐 [wrvishnu.com](https://www.wrvishnu.com) · [Blog post about this solution](https://www.wrvishnu.com/power-platform-inventory-dashboard/)

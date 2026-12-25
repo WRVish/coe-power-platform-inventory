@@ -67,3 +67,7 @@ Safest: don't rename an existing list. Use **Save As** to make your own.
 ## Limits built into the app
 
 "Unused" means 90 days and "new" means 30 days. These numbers are in the lists' filters and in the Overview and Monthly report pages, so changing only one of them makes the numbers disagree.
+
+---
+
+By **Vishnuprasad WR** · 🌐 [wrvishnu.com](https://www.wrvishnu.com) · [Blog post about this solution](https://www.wrvishnu.com/power-platform-inventory-dashboard/)
