@@ -22,8 +22,8 @@ There are two levels:
 |---|---|---|
 | PPINV App User | Everyone who opens the app | Opening the PP Inventory app (basic platform rights only). It gives no inventory data on its own. |
 | PPINV Inventory Reader | Business-unit teams | Reading inventory rows **in the team's own business unit**, plus Copilot credits for the unit's environments and agents, and sync history. No create, edit or delete. |
-| PPINV Inventory Main Admin | Main admins | Reading **all** inventory rows, the People, Trends, Connector policies, Policy by environment, Policy changes and Environment groups pages, the connector catalogue with its usage counts and the tenant credit totals, exporting views to Excel, and maintaining the **Environment BU mapping** table. No create, edit or delete on inventory rows. |
-| PPINV Inventory Sync | The app registration only | Creating, updating and assigning inventory rows. It can delete only temporary and old daily credit rows. Never give it to people. |
+| PPINV Inventory Main Admin | Main admins | Reading **all** inventory rows, the People, Trends, Connector policies, Policy by environment, Policy changes and Environment groups pages, the connector catalogue with its usage counts and the tenant credit totals, the Monthly report, exporting to Excel, changing the app's Settings, and maintaining the **Environment BU mapping** table (add and edit). No create, edit or delete on inventory rows. |
+| PPINV Inventory Sync | The app registration only | Creating, updating and assigning inventory rows. It can delete only temporary rows and old history past the retention settings, never inventory rows. Never give it to people. |
 
 Readers and main admins can only read the inventory, so the app shows them no New, Edit or Delete buttons there.
 
@@ -55,7 +55,7 @@ You need to be a System Administrator of the inventory environment and able to c
 | Give someone access to a business unit | Add them to that business unit's Entra group. |
 | Remove someone's access | Remove them from the group. |
 | Move an environment to another business unit | Edit its row in **Environment BU mapping**, change **Business unit**, save. The next sync moves it and its items. |
-| Stop an environment being visible to a team | Delete its mapping row. The next sync moves it back to the root business unit (main admins only). |
+| Stop an environment being visible to a team | A System Administrator deletes its mapping row (main admins can edit rows but not delete them). The next sync moves it back to the root business unit (main admins only). |
 | Add a business unit | Steps 2 to 4 and 6 for the new one. |
 | Give someone two business units | Add them to both groups. They see both sets. |
 

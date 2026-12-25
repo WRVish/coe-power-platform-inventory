@@ -2,7 +2,7 @@
 
 **A free, read-only Power Platform inventory for your whole tenant: every environment, Power App, Power Automate flow and Copilot Studio agent, synced nightly into Dataverse and shown in a model-driven app with business-unit security. Needs only the Global Reader role.**
 
-**Version 1.0.9.2** · [Download](#what-you-need) · [Before you import](#before-you-import) · [Install](#install) · [Business-unit views](docs/ROLE-BASED-ACCESS.md) · [Troubleshooting](#troubleshooting) · [FAQ](#faq)
+**Version 1.1.0.0** · [Download](#what-you-need) · [Before you import](#before-you-import) · [Install](#install) · [Business-unit views](docs/ROLE-BASED-ACCESS.md) · [Troubleshooting](#troubleshooting) · [FAQ](#faq)
 
 📺 **[Watch the full setup video](https://youtu.be/Q3mxCpfYFNA)** (13 minutes, with chapters) · 📖 **[Read the blog post](https://www.wrvishnu.com/power-platform-inventory-dashboard/)** (what it does and how it works)
 
@@ -18,7 +18,7 @@ A small, read-only **Power Platform inventory** for your tenant: environments, c
 - It needs **no Global Admin or Power Platform Admin role**: the inventory is read by a service account with only **Global Reader**.
 - It installs **entirely in the portals**: import one solution, then a few clicks in the Power Platform admin center. No scripts, no PowerShell, no custom connector.
 
-> **Note:** this solution has been tested in a small demo tenant (12 environments, about 240 items). A full portal-only install into a new environment, including a business-unit team member signing in, was tested with this version, 1.0.9.2. It is designed for large tenants (no row limits, paged reads, writes only changes), but it **has not been tested with a large tenant**. Try it in a test environment first.
+> **Note:** this solution has been tested in a small demo tenant (12 environments, about 240 items). A full portal-only install into a new environment, including a business-unit team member signing in, was tested with version 1.0.9.2; this version, 1.1.0.0, was tested as an upgrade, not yet as a new installation. The video and most screenshots show 1.0.9.2 or earlier; the installation steps are the same. It is designed for large tenants (no row limits, paged reads, writes only changes), but it **has not been tested with a large tenant**. Try it in a test environment first.
 
 > Community project, **not affiliated with or supported by Microsoft**. It is not the Microsoft CoE Starter Kit.
 
@@ -31,7 +31,7 @@ A small, read-only **Power Platform inventory** for your tenant: environments, c
 | Inventory | One Dataverse table per type, so each type keeps its own fields: environments, canvas apps, code apps, model-driven apps, cloud flows, agent flows, Copilot Studio agents, Power Pages sites, connectors. |
 | Details | Owner, creator and last modifier names ([what "owner" means for flows](#limitations)); created, modified and last-used dates; connectors and the operations each item uses; premium and deprecated connectors; raw HTTP calls; quarantine state; agent channels, tools, MCP servers and maker-credential tools. |
 | App | Model-driven app "PP Inventory": an overview dashboard whose numbers open the matching list, environment pages with a tab per item type, ready-made views (created in the last 30 days, unused for 90+ days, premium connectors, quarantined, MCP, maker credentials, not found), sync history. Read-only. |
-| Governance (main admins) | People and what they own, owners who left, where each connector is used, advanced connector policies with their environments and changes, environment group rules, trends, data checks. See [below](#people-connector-policies-trends-and-data-checks). |
+| Governance (main admins) | People and what they own, owners who left, where each connector is used, advanced connector policies with their environments and changes, environment group rules, trends, data checks, a [monthly report](#monthly-report) with Excel export, and [settings](#settings). See [below](#people-connector-policies-trends-and-data-checks). |
 | Security | Main admins see everything. Users in a business unit see only the environments mapped to their business unit and the items in them. |
 
 ## How it works
@@ -50,6 +50,7 @@ Flows (all in the solution, scheduled, times in UTC):
 | PPINV - Sync Canvas Apps, Code Apps, Model-driven Apps, Cloud Flows, Agent Flows, Agents, Power Pages Sites | 18:30 | One flow per type. Each waits for that night's environment sync, then syncs its type. If the environment sync failed, it records **Skipped** instead of writing against old data. |
 | PPINV - Sync Copilot Credits (preview) | Daily 20:00 | Copilot Studio credits per agent, environment and tenant, as monthly totals with daily detail. See [Copilot credits](#copilot-credits-preview). |
 | PPINV - Sync Connector Policies | 20:30 | The tenant's advanced connector policies and the environments they apply to, compared with the connectors in use; how many items use each connector; what changed on a policy; environment groups and their rules. |
+| PPINV - Monthly Snapshot | 21:30 | One row per month, environment and item type: total, new, no longer found, unused 90+ days, no owner, premium. The current month is updated every night, then kept. Also deletes history older than your [settings](#settings). |
 | PPINV - Sync Alerts | 22:00 | One email when a sync needs attention, and a separate one before the sync's client secret expires. Off until you set an address. See [Sync alerts](#sync-alerts). |
 
 Every inventory flow:
@@ -111,7 +112,7 @@ What to know before you rely on it:
 
 ### Sync alerts
 
-Set the environment variable **ppinv_AlertEmail** to an address (several: separate with `;`). Every day the flow looks at the latest run of each sync and sends one email if any failed, was partial or skipped, is still running after 6 hours, or didn't start. It sends nothing when all is well. It can't report its own failure, for example if the flow owner loses their licence.
+Set the alert email in the app's [Settings](#settings) (several: separate with `;`). Every day the flow looks at the latest run of each sync and sends one email if any failed, was partial or skipped, is still running after the time set in Settings (6 hours), or didn't start. It sends nothing when all is well. It can't report its own failure, for example if the flow owner loses their licence.
 
 ## Screenshots
 
@@ -135,12 +136,12 @@ Names in the screenshots are replaced with sample names. They were taken on an e
 | **Power Apps per app** | One app in one environment per licence | Users who need only this app. Since January 2026 it is no longer sold to new customers through some purchasing channels (still available through CSP partners). |
 | **Power Apps pay-as-you-go** | Billed monthly per active user through an Azure subscription linked to the environment | No upfront licences; pay only for people who open the app |
 
-**The 11 flows** are scheduled and use premium connectors (Dataverse, Power Platform for Admins V2):
+**The 12 flows** are scheduled and use premium connectors (Dataverse, Power Platform for Admins V2):
 
 | Option | How it works | Advantages | Best for |
 |---|---|---|---|
 | **Power Automate Premium** (per user) | The flows run on their owner's licence | No extra cost if the owner already has it | Small tenants and trials. The flows share the owner's daily action limit and stop if the owner leaves or loses the licence. |
-| **Power Automate Process** | Assigned to the flows themselves. One licence can cover a **flow group** of up to 25 solution-aware flows, so one licence covers all 11. | Independent of any person; 250,000 actions a day; works when the app registration owns the flows (optional C) | **Recommended for large tenants** |
+| **Power Automate Process** | Assigned to the flows themselves. One licence can cover a **flow group** of up to 25 solution-aware flows, so one licence covers all 12. | Independent of any person; 250,000 actions a day; works when the app registration owns the flows (optional C) | **Recommended for large tenants** |
 
 **Service account and app registration:** no licence. The service account ran with none assigned in testing; application users don't take licences.
 
@@ -153,7 +154,7 @@ Before go-live, check who still needs a licence: Power Platform admin center →
 | Rights to create a user and an app registration in Entra, and to assign the **Global Reader** role | Assigning Global Reader needs a **Privileged Role Administrator** or **Global Administrator**. If you don't have it, ask your Entra admin for steps 2 and 3 below. |
 | An environment with Dataverse where you are **System Administrator** (or rights to create one) | Power Platform admin, or an environment maker if your tenant allows environment creation |
 | **Power Automate Premium** for the flow owner (or a **Process** licence for the flows), and **Power Apps Premium**, per app or pay-as-you-go for everyone who opens the app | See [Licences](#licences) |
-| The managed solution file | This repository: open `solution/PPInventoryDashboard_1_0_9_2_managed.zip` → **Download raw file** (or **Code** → **Download ZIP** and unzip) |
+| The managed solution file | This repository: open `solution/PPInventoryDashboard_1_1_0_0_managed.zip` → **Download raw file** (or **Code** → **Download ZIP** and unzip) |
 
 No PowerShell, CLI or scripts are needed anywhere.
 
@@ -203,7 +204,7 @@ Do these once. Steps 2 and 3 are in the Microsoft Entra admin center; steps 1, 4
      | PPINV Dataverse (sync service principal) | the Dataverse service-principal connection |
      | PPINV Alerts (Office 365 Outlook, sender's mailbox) | the Outlook connection |
 
-   - On **Environment variables**, keep the defaults or set your time zone (see [Settings](#settings-environment-variables)) → **Import**. Wait for "Successfully imported". A "[Full] environment" note on the first page is harmless.
+   - On **Environment variables**, keep the defaults or set your time zone (see [Settings](#settings)) → **Import**. Wait for "Successfully imported". A "[Full] environment" note on the first page is harmless.
    - Afterwards, delete any connections the wizard created as you (Power Automate → **Connections**).
 2. **Make the app registration a Dataverse user.**
    - Power Platform admin center → **Manage** → **Environments** → the inventory environment → on the **Access** card, under **S2S apps**, **See all** (in older layouts: **Settings** → **Users + permissions** → **Application users**) → **New app user** (in a narrow window it is under the **…** menu).
@@ -214,7 +215,7 @@ Do these once. Steps 2 and 3 are in the Microsoft Entra admin center; steps 1, 4
    - Main admins need a licence that includes model-driven apps (see [Licences](#licences)). For several admins, use a group team instead, as in [docs/ROLE-BASED-ACCESS.md](docs/ROLE-BASED-ACCESS.md) step 5.
    - Main admins see every environment and item, and can export views to Excel.
 4. **Run the first sync.**
-   - Power Automate (make.powerautomate.com) → the inventory environment → **Solutions** → **PP Inventory Dashboard** → **Objects** → **Cloud flows**. Check in the **Status** column that all 11 PPINV flows are **On**. If one is off, open its **⋮** menu → **Turn on**; in our own new installation the import left **PPINV - Sync Environments** off, with a "one or more flows may not have turned on" message, and this fixed it.
+   - Power Automate (make.powerautomate.com) → the inventory environment → **Solutions** → **PP Inventory Dashboard** → **Objects** → **Cloud flows**. Check in the **Status** column that all 12 PPINV flows are **On**. If one is off, open its **⋮** menu → **Turn on**; in our own new installation the import left **PPINV - Sync Environments** off, with a "one or more flows may not have turned on" message, and this fixed it.
    - Open **PPINV - Sync Environments** → **Run**. When it has finished, run the type flows the same way, or let tonight's schedule run them.
    - Then run **PPINV - Sync Connector Policies**, or let tonight's schedule run it. It compares the policies with the items the type flows have just read.
    - Optional: run **PPINV - Sync Copilot Credits** now instead of waiting for the daily run. Run it after the Environments and Agents syncs, so credits link to their agents.
@@ -244,41 +245,76 @@ So the flows don't stop if the person who imported them leaves:
 1. Power Automate → **Solutions** → **PP Inventory Dashboard** → **Objects** → **Cloud flows** → open a flow → **Details** → **Edit**.
 2. **Primary owner**: replace yourself with the app registration's application user → **Save**. You stay on as co-owner.
 3. On the flow's **Details** page, designate a **co-owner with Power Automate Premium** as the flow's user licence. An application user can't hold a licence, so the flow runs on this person's licence.
-4. Repeat for each of the 11 flows. The licence designation isn't carried in a solution, so repeat step 3 after every import.
+4. Repeat for each of the 12 flows. The licence designation isn't carried in a solution, so repeat step 3 after every import.
 
 Or use a Process licence with a flow group, as recommended under [Licences](#licences).
 
-## Settings (environment variables)
+## Monthly report
 
-Change them after import in Power Apps → **Solutions** → **PP Inventory Dashboard** → **Environment variables**.
+**PP Inventory** → **Reports** → **Monthly report** (main admins). Choose a month and a 6 or 12-month trend, pick one or more environments and types, and choose the figure to show: items, new, no longer found, unused, last use unknown, no owner, premium connectors, switched off.
+
+- **Saved months** come from the monthly snapshot. The first one is the month you install; the current month is updated every night until it ends.
+- **Earlier months are estimates**, marked with a dashed bar. They count the items that still exist by their creation date, so items deleted before then are missing. Only **Items** and **New** can be estimated.
+- **Export to Excel** on every section saves what you see, with your filters. The trend file also has an Excel chart you can edit.
+
+## Settings
+
+Main admins change the settings in the app: **PP Inventory** → **Admin** → **Settings**. The first environment sync creates them from the environment variables you set during the import; after that the page decides. Each flow uses a new value from its next run.
+
+| Setting | Default | Allowed |
+|---|---|---|
+| Keep monthly snapshots | 36 months | 13 to 120, or forever |
+| Keep daily totals | 13 months | 3 to 36 |
+| Keep sync history | 6 months | 1 to 24 |
+| Keep policy changes | 24 months | 12 to 84, or forever |
+| Keep Copilot credits, daily | 2 months | 2 to 13 |
+| Keep Copilot credits, monthly | Forever | 13 to 120, or forever |
+| Sync is late after | 26 hours | 25 to 72 |
+| Sync is stuck after | 6 hours | 1 to 24 |
+| Missing-item safety limit | 20% | 5 to 50 |
+| Check accounts again every | 7 days | 1 to 30 |
+| Credits: re-read the last | 14 days | 7 to 30 |
+| Credits: close a month after | 7 days | 3 to 14 |
+| Alert email | none | One or more addresses, separated by `;` |
+| Secret expiry date | not set | A date. **Only the date, never the secret.** |
+| Secret reminders | 30, 14, 7 | Days before expiry; daily after the last one |
+| Time zone | UTC | Used for run names, emails and the start of a month |
+| Weekly full refresh | Sunday | A weekday (UTC), or off |
+
+**Old history is deleted for good.** The Monthly Snapshot flow (daily credits: the Copilot Credits flow) deletes rows older than these limits, up to 2,000 per table a night. The page shows how many rows are due and asks before you save a shorter period. The inventory itself is never deleted.
+
+**Environment variables** (Power Apps → **Solutions** → **PP Inventory Dashboard** → **Environment variables**):
 
 | Name | Default | Meaning |
 |---|---|---|
-| ppinv_DisplayTimeZone | UTC | Time zone used in sync run names. |
-| ppinv_PageSize | 1000 | Items per inventory page. |
-| ppinv_MissingThresholdPercent | 20 | Skip "Not found" marking if more than this share of known items is missing from a read. |
-| ppinv_FullRefreshDay | 0 (Sunday) | Day of the weekly full rewrite; -1 turns it off. |
-| ppinv_AlertEmail | off | Who gets the sync alert email. |
-| ppinv_SecretExpiryDate | not set | The date the app registration's client secret expires, as `yyyy-MM-dd`. **Only the date, never the secret.** The overview shows it, and if ppinv_AlertEmail is set you get an email 30 and 14 days before, then daily from 7 days before. |
+| ppinv_AlertEmail | off | First value of the alert email. It also stays the **backup address**: if the flows can't read the inventory data, for example after the secret expired, this address gets one email a day. Keep it filled in. |
+| ppinv_DisplayTimeZone, ppinv_MissingThresholdPercent, ppinv_FullRefreshDay, ppinv_SecretExpiryDate | see above | First values only. Change them on the Settings page afterwards. |
+| ppinv_PageSize | 1000 | Items per inventory page. For testing. |
+
+A flow can keep the old value of an environment variable until you turn the flow off and on again. The Settings page doesn't have this limit.
 
 ## Running it
 
-- **Schedule:** the environment sync runs daily at 18:00 UTC and the type flows at 18:30 UTC. Credits sync daily at 20:00 UTC, connector policies at 20:30 UTC, and alerts are checked daily at 22:00 UTC. To change the time, open the flow in the solution → **Edit** → **Recurrence**.
-- **Check health:** the first line of the app's overview says whether the latest sync of every type succeeded; its **Sync and data checks** tab shows each one; **Sync history** has every run with a link to the flow run.
-- **Renew the app registration secret before it expires:** Entra → the app registration → **Certificates & secrets** → **New client secret**. Then Power Automate → **Connections** → the Dataverse service-principal connection → **Edit** → paste the new secret → **Save**. Delete the old secret afterwards, and put the new date in **ppinv_SecretExpiryDate**; the solution can't read it from Entra.
+- **Schedule:** the environment sync runs daily at 18:00 UTC and the type flows at 18:30 UTC. Credits sync daily at 20:00 UTC, connector policies at 20:30 UTC, the monthly snapshot at 21:30 UTC, and alerts are checked daily at 22:00 UTC. To change the time, open the flow in the solution → **Edit** → **Recurrence**.
+- **Check health:** the first line of the app's overview says whether the latest sync of every type succeeded; its **Sync and data checks** tab lists each one with a green tick, an orange warning or a red error; **Sync history** has every run with a link to the flow run.
+- **Renew the app registration secret before it expires:** Entra → the app registration → **Certificates & secrets** → **New client secret**. Then Power Automate → **Connections** → the Dataverse service-principal connection → **Edit** → paste the new secret → **Save**. Delete the old secret afterwards, and put the new date in the app's **Settings**; the solution can't read it from Entra.
 - **People leaving:** if the person who imported the flows leaves, the flows stop with their licence. Do optional C or use a Process licence before that happens.
 
 ## Upgrading
 
-Download the newer managed zip and import it the same way (Solutions → **Import solution**). The wizard detects the upgrade; your connections, environment variables, roles, mapping and data are kept. Tested from 1.0.4.0 to 1.0.5.0, from 1.0.5.0 to 1.0.6.0, from 1.0.6.0 to 1.0.7.0, from 1.0.7.0 to 1.0.8.0, from 1.0.8.0 to 1.0.9.0, from 1.0.9.0 to 1.0.9.1, and from 1.0.9.1 to 1.0.9.2. **After every upgrade, open the solution → Cloud flows and check that all 11 are On.** An upgrade can leave a flow off when it tries to start it before a new table or column is ready; turning it on by hand then works.
+Download the newer managed zip and import it the same way (Solutions → **Import solution**). The wizard detects the upgrade; your connections, environment variables, roles, mapping and data are kept. Tested from 1.0.4.0 to 1.0.5.0, from 1.0.5.0 to 1.0.6.0, from 1.0.6.0 to 1.0.7.0, from 1.0.7.0 to 1.0.8.0, from 1.0.8.0 to 1.0.9.0, from 1.0.9.0 to 1.0.9.1, from 1.0.9.1 to 1.0.9.2, from 1.0.9.2 to 1.0.9.3, and from 1.0.9.3 to 1.1.0.0. **After every upgrade, open the solution → Cloud flows and check that all 12 are On.** An upgrade can leave a flow off when it tries to start it before a new table or column is ready; turning it on by hand then works.
+
+**Coming from 1.0.9.3 or earlier:** the next environment sync creates the app's [Settings](#settings) from your environment variables; after that, change values on the page. Check **Alert email** and **Secret expiry date** there. The [Monthly report](#monthly-report) starts with the current month. In our test all 12 flows were on after the upgrade.
+
+**Coming from 1.0.9.2:** only the app's look changes (sync status table, menu icons, wider name columns). In our test all 11 flows stayed on. If you still see the old icons or columns, reload the page.
 
 **Coming from 1.0.9.0:** Copilot credits now updates every day instead of once a week. In our test all 11 flows stayed on and nothing had to be set again.
 
 **Coming from 1.0.8.0 or earlier:** in our test the upgrade to 1.0.9.0 left **PPINV - Sync Connector Policies** off. Turn it on, then run it once to fill the connector counts.
 
-**Coming from 1.0.6.0 or earlier:** also set **ppinv_SecretExpiryDate** to your secret's expiry date. The first sync after the upgrade rewrites every item once, to link it to its owner, so it takes longer than usual.
+**Coming from 1.0.6.0 or earlier:** also enter your secret's expiry date in the app's [Settings](#settings). The first sync after the upgrade rewrites every item once, to link it to its owner, so it takes longer than usual.
 
-**Upgrading from 1.0.5.0:** the wizard asks for one new connection, Office 365 Outlook for the alerts. It uses your own mailbox unless you pick another. Alerts stay off until you set **ppinv_AlertEmail**. Upgrade soon: in 1.0.5.0 and earlier, the Sync history row of a **failed** sync can hold raw inventory data that business-unit users can read. Version 1.0.6.0 stops this for new runs; after upgrading, a System Administrator should delete old failed runs from **Sync history**.
+**Upgrading from 1.0.5.0:** the wizard asks for one new connection, Office 365 Outlook for the alerts. It uses your own mailbox unless you pick another. Alerts stay off until you enter an **Alert email** in the app's [Settings](#settings). Upgrade soon: in 1.0.5.0 and earlier, the Sync history row of a **failed** sync can hold raw inventory data that business-unit users can read. Version 1.0.6.0 stops this for new runs; after upgrading, a System Administrator should delete old failed runs from **Sync history**.
 
 ## Troubleshooting
 
@@ -307,8 +343,8 @@ Download the newer managed zip and import it the same way (Solutions → **Impor
 
 ## Security
 
-- **Least privilege throughout.** The service account has Global Reader only. The app registration has no API permissions. Its Dataverse role can write only the inventory tables. It can delete only temporary and old daily credit rows, never inventory rows.
-- **Read-only app.** Readers and main admins can only read the inventory, so the app shows them no New, Edit or Delete buttons there, and every form field is locked. The one thing main admins can change is the environment-to-business-unit mapping. A System Administrator of the environment still sees New and Delete in the lists, because that role can change any table: don't use them. Main admins can also export views to Excel.
+- **Least privilege throughout.** The service account has Global Reader only. The app registration has no API permissions. Its Dataverse role can write only the inventory tables. It can delete only temporary rows and old history (snapshots, daily totals, sync history, policy changes, credits) past your [retention settings](#settings), never inventory rows.
+- **Read-only app.** Readers and main admins can only read the inventory, so the app shows them no New, Edit or Delete buttons there, and every form field is locked. Main admins can change two things: the environment-to-business-unit mapping and the app's [Settings](#settings). A System Administrator of the environment still sees New and Delete in the lists, because that role can change any table: don't use them. Main admins can also export views to Excel.
 - **Business-unit security** (optional A). Each environment and its items are owned by the business unit the environment is mapped to.
 - **No secrets in the solution.** The connections hold the credentials.
 

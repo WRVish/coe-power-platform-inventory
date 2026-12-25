@@ -1,6 +1,6 @@
 # Setup checklist
 
-For version 1.0.9.2 or later. Tick each line after you have looked at it yourself: every line says where to look and what "done" looks like. The how-to for each step is in the [README](../README.md).
+For version 1.1.0.0 or later. Tick each line after you have looked at it yourself: every line says where to look and what "done" looks like. The how-to for each step is in the [README](../README.md).
 
 Copy this file (or print it) for your own records. Don't write passwords or secrets in it.
 
@@ -39,12 +39,12 @@ Copy this file (or print it) for your own records. Don't write passwords or secr
 
 ## 5. Flows and first sync
 
-- [ ] **All 11 PPINV flows are On.** The solution → **Objects** → **Cloud flows**. *Done: Environments, 7 item types, Copilot Credits, Connector Policies and Alerts are On.*
+- [ ] **All 12 PPINV flows are On.** The solution → **Objects** → **Cloud flows**. *Done: Environments, 7 item types, Copilot Credits, Connector Policies, Monthly Snapshot and Alerts are On.*
 - [ ] **The first sync worked.** The app → **Sync history**. *Done: Environments and all 7 types say Succeeded.*
 - [ ] **The numbers look right.** Compare the app's overview with Power Platform admin center → **Manage** → **Inventory**. *Done: the counts are close. Small differences are normal while Microsoft's inventory updates.*
 - [ ] **Copilot credits** (preview): run **PPINV - Sync Copilot Credits** once. *Done: Sync history says Succeeded.* **Skipped** means your service account may not read Microsoft's credit reports; the inventory still works.
 - [ ] **Connector policies**: run **PPINV - Sync Connector Policies** once, after the 7 types. *Done: Sync history says Succeeded, **Policy by environment** lists every environment, and **Connector catalogue** opens on the connectors in use with their counts.* **Skipped** means your service account may not read them; the inventory still works. An empty **Connector policies** page means your tenant has no advanced connector policy. **Policy changes** stays empty until something changes. **Environment groups** lists the groups you see in the admin center.
-- [ ] **Alerts reach you.** Set the environment variable **ppinv_AlertEmail**. *Done: the address is right. An email comes only when a sync needs attention.*
+- [ ] **Alerts reach you.** In the app: **Admin** → **Settings** → **Alert email**. Also fill in the environment variable **ppinv_AlertEmail**, the backup address. *Done: both addresses are right. An email comes only when a sync needs attention.*
 
 ## 6. Business-unit views (optional)
 
@@ -59,6 +59,6 @@ Steps: [ROLE-BASED-ACCESS.md](ROLE-BASED-ACCESS.md).
 
 ## 7. After go-live
 
-- [ ] **The secret's expiry date is entered.** The solution → **Environment variables** → **Secret expiry date**. *Done: after the next environment sync, the overview's **Sync and data checks** tab shows the date and the days left.*
+- [ ] **The secret's expiry date is entered.** In the app: **Admin** → **Settings** → **Secret expiry date**. *Done: after the next environment sync, the overview's **Sync and data checks** tab shows the date and the days left.*
 - [ ] **You know what happens if the flow owner leaves.** *Done: a Process licence, or flows owned by the app registration (README, optional C).*
 - [ ] **Someone owns the yearly secret renewal.** Name: ____________
