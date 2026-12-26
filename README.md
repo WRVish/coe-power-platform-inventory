@@ -121,21 +121,21 @@ Set the alert email in the app's [Settings](#settings) (several: separate with `
 
 Names in the screenshots are replaced with sample names.
 
-| Clean-up report | Environment access |
+| Clean-up report | Ownership report |
 |---|---|
-| ![Clean-up report: Power Platform items unused for 90+ days or switched off](docs/images/clean-up.jpg) | ![Environment access: which business unit sees each environment](docs/images/environment-access.jpg) |
+| ![Clean-up report: Power Platform items unused for 90+ days or switched off](docs/images/clean-up.jpg) | ![Ownership report: Power Platform items with no owner](docs/images/ownership.jpg) |
 
-| Copilot credits | Monthly report |
+| Environment access | Copilot credits |
 |---|---|
-| ![Copilot credits for the whole tenant](docs/images/copilot-credits.jpg) | ![Monthly report with a 12-month trend](docs/images/monthly-report.jpg) |
+| ![Environment access: which business unit sees each environment](docs/images/environment-access.jpg) | ![Copilot credits for the whole tenant](docs/images/copilot-credits.jpg) |
 
-| Settings | One environment, with a tab per item type (earlier version) |
+| Monthly report | Settings |
 |---|---|
-| ![Settings page](docs/images/settings.jpg) | ![Cloud flows of one environment](docs/images/environment-cloud-flows.jpg) |
+| ![Monthly report with a 12-month trend](docs/images/monthly-report.jpg) | ![Settings page](docs/images/settings.jpg) |
 
-| Environment list (earlier version) | Sync history (earlier version) |
-|---|---|
-| ![Environment list](docs/images/environments.jpg) | ![Sync history](docs/images/sync-history.jpg) |
+| Environment list | One environment, with a tab per item type | Sync history |
+|---|---|---|
+| ![Environment list](docs/images/environments.jpg) | ![Cloud flows of one environment](docs/images/environment-cloud-flows.jpg) | ![Sync history](docs/images/sync-history.jpg) |
 
 ## Licences
 
