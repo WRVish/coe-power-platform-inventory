@@ -2,7 +2,7 @@
 
 **A free, read-only Power Platform inventory for your whole tenant: every environment, Power App, Power Automate flow and Copilot Studio agent, synced nightly into Dataverse and shown in a model-driven app with business-unit security. Needs only the Global Reader role.**
 
-**Version 1.3.0.0** ([what's new](CHANGELOG.md)) · [Download](#what-you-need) · [Before you import](#before-you-import) · [Install](#install) · [Business-unit views](docs/ROLE-BASED-ACCESS.md) · [Troubleshooting](#troubleshooting) · [FAQ](#faq) · [Technical guide](technical/README.md)
+**Version 1.4.0.0** ([what's new](CHANGELOG.md)) · [Download](#what-you-need) · [Before you import](#before-you-import) · [Install](#install) · [Business-unit views](docs/ROLE-BASED-ACCESS.md) · [Troubleshooting](#troubleshooting) · [FAQ](#faq) · [Technical guide](technical/README.md)
 
 📺 **[Watch the full setup video](https://youtu.be/Q3mxCpfYFNA)** (13 minutes, with chapters) · 📖 **[Read the blog post](https://www.wrvishnu.com/power-platform-inventory-dashboard/)** (what it does and how it works) · 🌐 **[wrvishnu.com](https://www.wrvishnu.com)** (more guides by the author)
 
@@ -18,7 +18,7 @@ A small, read-only **Power Platform inventory** for your tenant: environments, c
 - It needs **no Global Admin or Power Platform Admin role**: the inventory is read by a service account with only **Global Reader**.
 - It installs **entirely in the portals**: import one solution, then a few clicks in the Power Platform admin center. No scripts, no PowerShell. (Only the optional [Microsoft 365 credits add-on](docs/M365-COPILOT-ADDON.md) uses a custom connector, which you import the same way.)
 
-> **Note:** this solution has been tested in a small demo tenant (12 environments, about 240 items). A full portal-only install into a new environment, including a business-unit team member signing in, was tested with version 1.0.9.2; this version, 1.3.0.0, was tested as an upgrade, not yet as a new installation. The video shows 1.0.9.2; the installation steps are the same. It is designed for large tenants (no row limits, paged reads, writes only changes), but it **has not been tested with a large tenant**. Try it in a test environment first.
+> **Note:** this solution has been tested in a small demo tenant (12 environments, about 240 items). A full portal-only install into a new environment, including a business-unit team member signing in, was tested with version 1.0.9.2; this version, 1.4.0.0, was tested as an upgrade, not yet as a new installation. The video shows 1.0.9.2; the installation steps are the same. It is designed for large tenants (no row limits, paged reads, writes only changes), but it **has not been tested with a large tenant**. Try it in a test environment first.
 
 > Community project, **not affiliated with or supported by Microsoft**. It is not the Microsoft CoE Starter Kit.
 
@@ -48,7 +48,7 @@ Flows (scheduled, times in UTC). What each one does step by step: [technical/FLO
 |---|---|---|
 | PPINV - Sync Environments | 18:00 | Environments, item counts per type, connector catalogue, people names, environment-to-BU mapping. |
 | PPINV - Sync Canvas Apps, Code Apps, Model-driven Apps, Cloud Flows, Agent Flows, Agents, Power Pages Sites | 18:30 | One flow per type. Each waits for that night's environment sync, then syncs its type. If the environment sync failed, it records **Skipped** instead of writing against old data. |
-| PPINV - Sync Copilot Credits (preview) | Daily 20:00 | Copilot Studio credits per agent, environment and tenant, as monthly totals with daily detail. See [Copilot credits](#copilot-credits-preview). |
+| PPINV - Sync Copilot Credits (preview) | Daily 20:00; tries again at 21:00 and 02:00 if needed | Copilot Studio credits per agent, environment and tenant, as monthly totals with daily detail. See [Copilot credits](#copilot-credits-preview). |
 | PPINV - Sync Connector Policies | 20:30 | The tenant's advanced connector policies and the environments they apply to, compared with the connectors in use; how many items use each connector; what changed on a policy; environment groups and their rules. |
 | PPINV - Microsoft 365 Copilot Credits ([optional add-on](docs/M365-COPILOT-ADDON.md)) | 20:30 | Credits of Cowork and other Microsoft 365 Copilot services, from Microsoft Graph. |
 | PPINV - Monthly Snapshot | 21:30 | One row per month, environment and item type: total, new, no longer found, unused 90+ days, no owner, premium. The current month is updated every night, then kept. Also deletes history older than your [settings](#settings). |
@@ -94,7 +94,7 @@ After each sync, the flow also asks Microsoft's inventory for its own count and 
 
 ### Copilot credits (preview)
 
-**The main solution reads Copilot Studio credits only.** For the credits used by Cowork and other Microsoft 365 Copilot services, install the [optional add-on](docs/M365-COPILOT-ADDON.md). The tab then shows both, and an overall total. Without the add-on, that total is Copilot Studio only.
+**The main solution reads Copilot Studio credits only.** For the credits used by Cowork and other Microsoft 365 Copilot services, install the [optional add-on](docs/M365-COPILOT-ADDON.md). The tab then shows both, per month and per day, and an overall total. Without the add-on, that total is Copilot Studio only.
 
 Once a day, a flow reads Microsoft's [Copilot credit usage reports](https://learn.microsoft.com/power-platform/admin/programmability-tutorial-download-copilot-credit-usage-reports) through the same Global Reader connection and stores them in three steps: wait until each report is complete, save it to a staging table and check it, then update the real tables. If a check fails, the real tables stay as they were.
 
@@ -165,7 +165,7 @@ Before go-live, check who still needs a licence: Power Platform admin center →
 | Rights to create a user and an app registration in Entra, and to assign the **Global Reader** role | Assigning Global Reader needs a **Privileged Role Administrator** or **Global Administrator**. If you don't have it, ask your Entra admin for steps 2 and 3 below. |
 | An environment with Dataverse where you are **System Administrator** (or rights to create one) | Power Platform admin, or an environment maker if your tenant allows environment creation |
 | **Power Automate Premium** for the flow owner (or a **Process** licence for the flows), and **Power Apps Premium**, per app or pay-as-you-go for everyone who opens the app | See [Licences](#licences) |
-| The managed solution file | This repository: open `solution/PPInventoryDashboard_1_3_0_0_managed.zip` → **Download raw file** (or **Code** → **Download ZIP** and unzip) |
+| The managed solution file | This repository: open `solution/PPInventoryDashboard_1_4_0_0_managed.zip` → **Download raw file** (or **Code** → **Download ZIP** and unzip) |
 
 No PowerShell, CLI or scripts are needed anywhere.
 
@@ -320,7 +320,9 @@ A flow can keep the old value of an environment variable until you turn the flow
 
 ## Upgrading
 
-Download the newer managed zip and import it the same way (Solutions → **Import solution**). The wizard detects the upgrade; your connections, environment variables, roles, mapping and data are kept. Tested from 1.0.4.0 to 1.0.5.0, from 1.0.5.0 to 1.0.6.0, from 1.0.6.0 to 1.0.7.0, from 1.0.7.0 to 1.0.8.0, from 1.0.8.0 to 1.0.9.0, from 1.0.9.0 to 1.0.9.1, from 1.0.9.1 to 1.0.9.2, from 1.0.9.2 to 1.0.9.3, from 1.0.9.3 to 1.1.0.0, from 1.1.0.0 to 1.2.0.0, and from 1.2.0.0 to 1.3.0.0. **After every upgrade, open the solution → Cloud flows and check that all 12 are On.** An upgrade can leave a flow off when it tries to start it before a new table or column is ready; turning it on by hand then works.
+Download the newer managed zip and import it the same way (Solutions → **Import solution**). The wizard detects the upgrade; your connections, environment variables, roles, mapping and data are kept. Tested from 1.0.4.0 to 1.0.5.0, from 1.0.5.0 to 1.0.6.0, from 1.0.6.0 to 1.0.7.0, from 1.0.7.0 to 1.0.8.0, from 1.0.8.0 to 1.0.9.0, from 1.0.9.0 to 1.0.9.1, from 1.0.9.1 to 1.0.9.2, from 1.0.9.2 to 1.0.9.3, from 1.0.9.3 to 1.1.0.0, from 1.1.0.0 to 1.2.0.0, from 1.2.0.0 to 1.3.0.0, and from 1.3.0.0 to 1.4.0.0. **After every upgrade, open the solution → Cloud flows and check that all 12 are On.** An upgrade can leave a flow off when it tries to start it before a new table or column is ready; turning it on by hand then works.
+
+**Coming from 1.3.0.0:** nothing has to be set again. In our test all 12 flows, and the add-on's flow, were on after the upgrade. If you use the [Microsoft 365 credits add-on](docs/M365-COPILOT-ADDON.md#upgrade), import its version 1.1.0.0 right after the main app; until then, **Other Copilot by month** stays empty.
 
 **Coming from 1.1.0.0:** nothing has to be set again. In our test all 12 flows stayed on. The [Microsoft 365 credits add-on](docs/M365-COPILOT-ADDON.md) is new and optional.
 
@@ -348,6 +350,7 @@ Download the newer managed zip and import it the same way (Solutions → **Impor
 | A sync run says **Failed** with "Forbidden" or "missing prv… privilege" | The app registration's application user is missing or has another role | Install step 2: application user in the root business unit with **PPINV Inventory Sync** only. Use solution 1.0.5.0 or later. |
 | Type flows record **Skipped** | That night's environment sync failed | Fix the environment sync first; the type flows run normally the next time. |
 | Copilot credits says **Skipped** | Your service account may not read Microsoft's credit reports | The inventory isn't affected. Microsoft documents only admin roles for these reports; if you don't want the daily attempt, turn the flow off. |
+| Copilot credits says **Failed: Microsoft did not finish the … report** or **Could not get the credit reports** | Microsoft's report service was slow, busy or down | Usually nothing: the flow tries again at 21:00 and 02:00 UTC, and every run reads the last 14 days again. If it fails for several days, check the Admins V2 connection and the service account's access. |
 | Copilot credits says **Failed: the report looks incomplete** | Microsoft's report had far fewer credits than already stored for the same days | Nothing was changed. Run the flow again later. |
 | Power Pages sites stay at 0 | The tenant has no Power Pages sites, or Microsoft's Power Pages inventory (preview) isn't available in your region yet | Check Power Platform admin center → **Manage** → **Inventory** for sites; see [Limitations](#limitations). |
 | Right after an upgrade, a new page says "You do not have permission to access these records", or opens with only a name and an owner | Your browser or Dataverse still uses what it saved before the upgrade | Reload the page. If it stays, wait and try again later, or use a private browser window. |

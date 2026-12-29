@@ -74,6 +74,8 @@ Then run **Sync Environments** and the changed flow. Items that haven't changed 
 
 Leave the start date in the past; with a date less than a day ahead, Power Automate can skip the first run.
 
+**Sync Copilot Credits** starts three times. The step **Is_second_try** holds the two later hours (21 and 02): change them there too, or those starts always sync.
+
 ## Change a flow step
 
 1. Open the flow → **Edit** → select the step. The search button on the canvas finds a step by name.
@@ -82,6 +84,8 @@ Leave the start date in the past; with a date less than a day ahead, Power Autom
 4. Look at **Sync history** in the app: the run should say **Succeeded**.
 
 To go back, use **Version history** at the top of the editor.
+
+In **Sync Copilot Credits**, leave **Asynchronous pattern** *off* on **Request_A** and **Request_E** (step → **Settings**). When it's on, the flow loses the report's tracking ID and fails whenever Microsoft needs more than a minute.
 
 ## Change who sees what
 

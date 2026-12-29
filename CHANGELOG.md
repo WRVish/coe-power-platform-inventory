@@ -2,6 +2,21 @@
 
 Newest first. How to upgrade: [README](README.md#upgrading).
 
+## 1.4.0.0 (add-on 1.1.0.0)
+**If you use the Microsoft 365 credits add-on, update both: the main app first, then the add-on.**
+
+New
+- Copilot credits tab: **Copilot credits by product**, by month or by day. One line each for Copilot Studio, Cowork and any other service, and a total. Needs the add-on; main admins only.
+- Menu entries **Other Copilot by month** and **Other Copilot by day**, with lists per service and per user. Main admins only. Empty without the add-on.
+- Add-on flow: saves monthly totals, worked out again from the saved days after every run. Running it again never adds to them.
+
+Changed
+- Menu names: **Credits by month** and **Credits by day** are now **Copilot Studio by month** and **Copilot Studio by day**, because that is what they show.
+
+Fixed
+- Copilot credits sync: waits for up to 40 minutes per report when Microsoft is slow. Before, the run failed that night if a report took longer than about a minute. Stored figures were not affected.
+- It tries again by itself at 21:00 and 02:00 UTC when the 20:00 run did not get the reports, and gives a clearer reason in Sync history.
+
 ## 1.3.0.0
 - New report **Clean-up**: items unused for 90+ days or switched off, with filters and Excel export.
 - New report **Ownership**: items per owner, and items whose owner needs a check, with filters and Excel export.

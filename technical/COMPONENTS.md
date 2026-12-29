@@ -25,6 +25,7 @@ What is in the solution **PP Inventory Dashboard** (publisher **PPInventory**, p
 | Copilot credits (daily) | `ppinv_creditdaily` | Sync Copilot Credits | Copilot Studio credits per day |
 | Copilot credits (monthly) | `ppinv_creditmonthly` | Sync Copilot Credits | Copilot Studio credits per month |
 | Microsoft 365 Copilot credit | `ppinv_m365credit` | The optional add-on | Cowork and other services, per service and per person. Empty without the add-on. |
+| Other Copilot credits (monthly) | `ppinv_m365creditmonth` | Microsoft 365 Copilot Credits (add-on) | Monthly totals per service and per person, worked out from the daily rows |
 | Inventory daily summary | `ppinv_dailysummary` | The environment and type flows | Count, new and not found, per day and type |
 | Monthly snapshot | `ppinv_monthlysnapshot` | Monthly Snapshot | Figures per month, environment and type |
 | Inventory setting | `ppinv_setting` | Created by Sync Environments, changed on the **Settings** page | One row with all settings |

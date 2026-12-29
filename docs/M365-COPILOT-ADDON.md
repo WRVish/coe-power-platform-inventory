@@ -12,13 +12,16 @@ Adds the Copilot credits used by **Cowork** and other Microsoft 365 Copilot serv
 
 - Credits per service for the whole tenant, per month.
 - Credits, sessions and last use **per person**, if you allow it. This is personal data: check your privacy rules first.
+- **Copilot credits by product** shows every product on its own line with a total, by month or by day.
+- Menu **Copilot credits** → **Other Copilot by month** and **Other Copilot by day** have the full lists, for filtering and Excel. Use the arrow next to the list name for the lists per user. They show the same credits in different ways, so don't add them together.
+- Monthly totals are worked out again from the saved days after every run, for this month and last month. Running the flow again never adds to them.
 - **Overall used** = Copilot Studio + other Copilot credits. It includes non-billed credits, so it is usage, not the billed amount. If Microsoft ever reports Copilot Studio in this API too, it is counted once.
 
 Only services that Microsoft reports are listed. In our tenant that is Cowork.
 
 ## What you need
 
-- PP Inventory Dashboard **1.2.0.0** or later, installed and working.
+- PP Inventory Dashboard **1.4.0.0** or later, installed and working. The add-on's flow needs a table that comes with it.
 - Someone who can grant **admin consent** in Entra, once.
 - The flow uses a custom connector and HTTP, both premium. The licence that covers the other flows must cover this one too.
 
@@ -31,7 +34,7 @@ Only services that Microsoft reports are listed. In our tenant that is Cowork.
    - Application (client) ID: from step 1
    - Client secret: the secret's **Value**, not its Secret ID
    - **Create**
-4. **Import the flow.** **Solutions** → **Import solution** → `solution/PPInventoryM365AddOn_1_0_0_0_managed.zip` → **Next** → **Next**.
+4. **Import the flow.** **Solutions** → **Import solution** → `solution/PPInventoryM365AddOn_1_1_0_0_managed.zip` → **Next** → **Next**.
    - **Connections:** **PPINV Microsoft Graph token** must show your connection from step 3.
    - **Environment variables:** enter the **Tenant ID**.
    - **Import**
@@ -39,11 +42,17 @@ Only services that Microsoft reports are listed. In our tenant that is Cowork.
 6. **Check it.** In the app, **Sync history** says **Succeeded**, and **Overview** → **Copilot credits** shows **Other Copilot credits**. Compare the figure with the Microsoft 365 admin center → **Copilot** → **Cost management**.
 7. **Put the secret's expiry date in your calendar.** The app's reminder covers only the Dataverse secret.
 
+## Upgrade
+
+1. Upgrade the main app to **1.4.0.0** first ([how](../README.md#upgrading)).
+2. **Solutions** → **Import solution** → `solution/PPInventoryM365AddOn_1_1_0_0_managed.zip`. Your connection and tenant ID are kept. The connector doesn't change.
+3. Check that **PPINV - Microsoft 365 Copilot Credits** is **On**, then **Run** it once. **Other Copilot by month** fills at the end of the run.
+
 ## Good to know
 
 - It runs daily at 20:30 UTC and reads the last 14 days again (Settings: **Credits: re-read the last**), because Microsoft reports usage late. Existing rows are updated, never doubled.
 - A read that fails is never saved as 0. The run is marked **Partial**, and the next one reads that day again.
-- Rows per person are kept as long as **Copilot credits, daily** (2 months by default). Rows per service follow **Copilot credits, monthly**.
+- Rows per person, daily and monthly, are kept as long as **Copilot credits, daily** (2 months by default). Rows per service follow **Copilot credits, monthly**.
 - On days with several services, each person needs one extra read, so a tenant with many users needs a longer run. Not tested at that size.
 - Custom connectors can't sign in to Entra as an app. That's why the connector only fetches a token and the flow uses it to read Graph. The secret stays in the connection, and the token is hidden in the run history.
 

@@ -12,7 +12,8 @@ What each menu item shows, what fills it, and where to change it. "List" means a
 | **Apps** → Canvas apps, Code apps, Model-driven apps | List + item page | One table per type | The type's own flow | Everyone (own data) |
 | **Automation and agents** → Cloud flows, Agent flows, Copilot Studio agents | List + item page | One table per type | The type's own flow | Everyone (own data) |
 | **Sites** → Power Pages sites | List + item page | Power Pages site | Sync Power Pages Sites | Everyone (own data) |
-| **Copilot credits** → Credits by month, Credits by day | List + item page | Copilot credits (monthly), (daily) | Sync Copilot Credits | Everyone (own data) |
+| **Copilot credits** → Copilot Studio by month, Copilot Studio by day | List + item page | Copilot credits (monthly), (daily) | Sync Copilot Credits | Everyone (own data) |
+| **Copilot credits** → Other Copilot by month, Other Copilot by day | List + item page | Other Copilot credits (monthly), Microsoft 365 Copilot credits | Microsoft 365 Copilot Credits (add-on) | Main admins |
 | **Governance** → People | List + item page | Person | Sync Environments | Main admins |
 | **Governance** → Trends and data checks | List + item page | Inventory daily summary | Environment and type flows | Main admins |
 | **Governance** → Connector policies | List + item page | Advanced connector policy | Sync Connector Policies | Main admins |
@@ -65,7 +66,7 @@ Clicking a number on the Overview opens a list **with exactly this name**. You c
 
 - For Canvas apps, Code apps, Model-driven apps, Cloud flows, Agent flows and Copilot Studio agents: every list that starts with the type's name, for example **Cloud flows in inventory** or **Cloud flows unused for 90+ days**.
 - Environments: **Environments in inventory**, **Environments by item count**, **Environments created in the last 30 days**.
-- Copilot credits: **Copilot credits by agent**, **by environment**, **by day**.
+- Copilot credits: **Copilot credits by agent**, **by environment**, **by day**, **Other Copilot credits by month**, **by user and month**, **by day**.
 - Governance: **Connectors in use**, **Connectors in use that the policy doesn't allow**, and the People lists that start with **Owners** or **Guest owners**.
 
 Safest: don't rename an existing list. Use **Save As** to make your own.
