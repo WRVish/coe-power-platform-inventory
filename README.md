@@ -3,6 +3,8 @@
 **A free, read-only Power Platform inventory for your whole tenant: every environment, Power App, Power Automate flow and Copilot Studio agent, synced nightly into Dataverse and shown in a model-driven app with business-unit security. Needs only the Global Reader role.**
 
 > **You are on the branch `custom-user-list`.** It adds a [user list from your own CSV file](docs/USER-LIST.md), a [Power BI report](docs/POWER-BI.md) with department, division and entity filters, and Copilot prompts. The version without them is on [`main`](https://github.com/WRVish/coe-power-platform-inventory/tree/main).
+>
+> 📄 **New here? Start with the [one-page setup guide](docs/ONE-PAGE-SETUP.md):** app registrations, permissions, licences, connections and every step in order.
 
 **Version 1.5.0.0** ([what's new](CHANGELOG.md)) · [Download](#what-you-need) · [Before you import](#before-you-import) · [Install](#install) · [Business-unit views](docs/ROLE-BASED-ACCESS.md) · [Troubleshooting](#troubleshooting) · [FAQ](#faq) · [Technical guide](technical/README.md)
 
@@ -410,6 +412,7 @@ If you installed the [Microsoft 365 add-on](docs/M365-COPILOT-ADDON.md#remove-it
 | `powerbi/` | The optional Power BI report. Open `PP Inventory.pbip` in Power BI Desktop. |
 | `user-list/` | Sample user list with made-up people |
 | `docs/USER-LIST.md`, `docs/POWER-BI.md` | Setup of the user list and the Power BI report |
+| `docs/ONE-PAGE-SETUP.md` | The whole setup on one page |
 | `docs/SETUP-CHECKLIST.md` | Tick-box checks for a finished setup |
 | `docs/ROLE-BASED-ACCESS.md` | Business-unit views, step by step |
 | `docs/APP-REGISTRATIONS.md` | The app registrations: how to create them, exact permissions |
