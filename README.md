@@ -2,7 +2,11 @@
 
 **A free, read-only Power Platform inventory for your whole tenant: every environment, Power App, Power Automate flow and Copilot Studio agent, synced nightly into Dataverse and shown in a model-driven app with business-unit security. Needs only the Global Reader role.**
 
-> **Need departments and divisions from your own CSV file?** That version is on the branch [`custom-user-list`](https://github.com/WRVish/coe-power-platform-inventory/tree/custom-user-list). This branch takes names, emails and departments from Entra. **Choose one before you install:** switching later isn't supported ([why](#upgrading)).
+> 🏢 **Does your department and division information come from an HR system?** Use the branch [`custom-user-list`](https://github.com/WRVish/coe-power-platform-inventory/tree/custom-user-list) instead. Export the user list from your HR system as a CSV file from time to time, put it in OneDrive and run the import flow: it adds new people and updates existing ones in Dataverse, matched by email. The file needs [these column names](https://github.com/WRVish/coe-power-platform-inventory/blob/custom-user-list/docs/USER-LIST.md#the-file).
+>
+> **If the departments in Microsoft Entra are enough, stay on this branch (`main`).** It takes names, emails and departments from Entra, with no file to maintain.
+>
+> **Choose one before you install:** switching later isn't supported ([why](#upgrading)).
 
 **Version 1.6.0.0** ([what's new](CHANGELOG.md)) · [Download](#what-you-need) · [Before you import](#before-you-import) · [Install](#install) · [Business-unit views](docs/ROLE-BASED-ACCESS.md) · [Troubleshooting](#troubleshooting) · [FAQ](#faq) · [Technical guide](technical/README.md)
 
