@@ -14,7 +14,7 @@ Setup problems are in the [README](../README.md#troubleshooting). This page is a
 | Symptom | Likely cause | Fix |
 |---|---|---|
 | **All** flows fail at their first Dataverse step | The Dataverse app registration's secret expired | [Renew it](../docs/SECRETS-AND-MAINTENANCE.md#1-the-dataverse-secret) |
-| Only **Microsoft 365 Copilot Credits** fails, at **Token** | The Graph app registration's secret expired, or the tenant ID is wrong | [Renew it](../docs/SECRETS-AND-MAINTENANCE.md#2-the-microsoft-graph-secret-add-on-only) |
+| Only the two **Microsoft 365 Copilot** flows (credits, prompts) fail, at **Token** | The Graph app registration's secret expired, or the tenant ID is wrong | [Renew it](../docs/SECRETS-AND-MAINTENANCE.md#2-the-microsoft-graph-secret-add-on-only) |
 | Environment and type flows fail while reading, with **AADSTS…** | The service account's sign-in: password changed, MFA needed or account disabled | [Sign in again](../docs/SECRETS-AND-MAINTENANCE.md#3-the-service-account) |
 | The type flows say **Skipped** | That night's **Sync Environments** failed | Fix that one first, then run the type flows |
 | "Forbidden" or "missing prv… privilege" | The role **PPINV Inventory Sync** lacks a right, often after adding a table | [Add the right](HOW-TO-CHANGE.md#add-a-table), step 3 |

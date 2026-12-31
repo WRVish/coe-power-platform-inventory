@@ -49,7 +49,7 @@ It appears in the list picker at the top of that table's page in the app. If it 
 3. To add a table, choose **Add page** → **Dataverse table**.
 4. **Save and publish**, with the icons at the top right.
 
-The **Settings** and **Monthly report** items are hidden from teams. After a menu change, sign in as a team member and check that they still are. Even if an item shows, the security roles protect its data.
+These items are hidden from teams: **Monthly report**, **Clean-up**, **Ownership**, **Cowork and other credits**, **Prompts by user**, **Environment access** and **Settings**. After a menu change, sign in as a team member and check that they still are. Even if an item shows, the security roles protect its data.
 
 ## Show more information about an item (new column)
 

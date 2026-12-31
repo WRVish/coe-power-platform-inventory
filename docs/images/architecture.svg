@@ -35,7 +35,7 @@
   <text class="s" x="66" y="452">business unit</text>
 
   <rect class="opt" x="50" y="526" width="260" height="110" rx="10"/>
-  <text class="t" x="66" y="554">Credits app registration</text>
+  <text class="t" x="66" y="554">Graph app registration</text>
   <text class="s" x="66" y="576">optional add-on</text>
   <text class="s" x="66" y="594">read-only Microsoft Graph</text>
   <text class="s" x="66" y="612">permissions, no signed-in user</text>
@@ -61,7 +61,7 @@
   <text class="t" x="406" y="554">Microsoft Graph</text>
   <text class="s" x="406" y="576">optional add-on (beta API)</text>
   <text class="s" x="406" y="594">Microsoft 365 Copilot credits</text>
-  <text class="s" x="406" y="612">by service and by user</text>
+  <text class="s" x="406" y="612">and prompt counts</text>
 
   <!-- Inventory environment -->
   <rect class="zone" x="710" y="95" width="460" height="585" rx="14"/>
@@ -73,21 +73,22 @@
   <text class="s" x="746" y="226">never deletes items: marks "Not found" with a safety check</text>
   <text class="s" x="746" y="244">records every run; can email you when one fails</text>
   <text class="s" x="746" y="262">nightly monthly snapshot; clears old history by your settings</text>
-  <text class="s" x="746" y="280">optional add-on flow: Microsoft 365 Copilot credits</text>
+  <text class="s" x="746" y="280">optional add-on: Microsoft 365 Copilot credits and prompts</text>
   <rect class="box" x="730" y="328" width="420" height="122" rx="10"/>
   <text class="t" x="746" y="356">Inventory tables (one per type)</text>
   <text class="s" x="746" y="378">environments, apps, flows, agents, sites, connectors,</text>
-  <text class="s" x="746" y="396">people, credits, policies, sync runs</text>
+  <text class="s" x="746" y="396">people, credits, prompts, policies, sync runs</text>
   <text class="s" x="746" y="414">monthly snapshots, settings, environment access</text>
   <text class="s" x="746" y="432">items owned by the environment's business unit</text>
-  <rect class="box key" x="730" y="476" width="420" height="172" rx="10"/>
+  <rect class="box key" x="730" y="476" width="420" height="186" rx="10"/>
   <text class="t" x="746" y="504">"PP Inventory" model-driven app</text>
-  <text class="s" x="746" y="526">overview · environment pages · ready-made views</text>
+  <text class="s" x="746" y="526">overview · Copilot usage · environment pages · lists</text>
   <text class="s" x="746" y="544">reports: monthly, clean-up and ownership, with Excel export</text>
   <text class="s" x="746" y="562">main admins edit only settings and environment access</text>
   <text class="s" x="746" y="588">Main admins (root BU): see everything</text>
   <text class="s" x="746" y="606">BU readers: only their business unit's environments</text>
   <text class="s" x="746" y="624">and the items in them</text>
+  <text class="s" x="746" y="642">optional, set up separately: Power BI report on these tables</text>
 
   <!-- arrows -->
   <path class="l" d="M310,190 L388,190"/>

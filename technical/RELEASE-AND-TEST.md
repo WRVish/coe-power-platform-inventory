@@ -38,7 +38,7 @@ Never delete the solution from the live environment to go back: that deletes all
 
 **After changing a role, table or menu item**
 - [ ] A team member sees only their own environments and items.
-- [ ] A team member has no **People**, **Connector catalogue**, **Monthly report** or **Settings**.
+- [ ] A team member has no **People**, **Connector catalogue**, **Reports**, **Cowork and other credits**, **Prompts by user**, **Environment access** or **Settings**.
 - [ ] A main admin can't edit or delete an inventory row.
 
 **After changing a flow**

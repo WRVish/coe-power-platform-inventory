@@ -11,6 +11,7 @@ To open one: Power Automate → the environment → **Solutions** → **PP Inven
 | 20:00 (again 21:00, 02:00 if needed) | **Sync Copilot Credits** | Microsoft's Copilot Studio credit reports | Credit staging, daily and monthly | Environments and agents, to link the credits |
 | 20:30 | **Sync Connector Policies** | Policies, assignments, environment groups, the item tables | Policies, policy by environment, policy changes, groups, connector usage counts | The 7 type flows |
 | 20:30 | **Microsoft 365 Copilot Credits** (add-on) | Microsoft Graph | Microsoft 365 credits, daily and monthly | Its own app registration and secret |
+| 21:15 | **Microsoft 365 Copilot Prompts** (add-on) | Microsoft Graph usage reports | Copilot prompts, daily and by user | Its own app registration and secret |
 | 21:30 | **Monthly Snapshot** | The environment and item tables | Monthly snapshot; deletes old history | All of the above |
 | 22:00 | **Sync Alerts** | Sync history and settings | Nothing. Sends email. | All of the above |
 
@@ -51,6 +52,7 @@ The seven type flows have the same steps. The end of each step name is the type;
 | Sync Connector Policies | `Count_usage` (connector counts), then policies, `For_each_env`, and environment groups |
 | Monthly Snapshot | `For_each_type` (this month's rows), `For_each_to_close` (months that are over), `Clean_rules` and `For_each_rule` (deletes old history) |
 | Microsoft 365 Copilot Credits | `Token`, `Probe_users` (is the per-person permission there?), `For_each_day`, `Month_totals` (adds up this month and last month from the saved days; a failure there makes the run Partial and leaves the days as they are) |
+| Microsoft 365 Copilot Prompts | Reads the tenant's days and the last 7 days per person. A day that is read again replaces that day, and the month is added up again from its days. |
 | Sync Alerts | `For_each_sync` (looks for problems), `Send_alert`, `Send_secret_alert`, `Send_backup_alert` (when settings can't be read) |
 
 ## Statuses in Sync history

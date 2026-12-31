@@ -24,11 +24,11 @@ App registration: the one you named, for example, PPINV-Dataverse-Sync. If this 
 
 ## 2. The Microsoft Graph secret (add-on only)
 
-App registration: for example PPINV-Graph-Reader. If it expires, only the Microsoft 365 credits stop; the inventory carries on.
+App registration: for example PPINV-Graph-Reader. If it expires, only the Microsoft 365 credits and prompts stop; the inventory carries on.
 
 1. **Create the new one** in Entra, as above, in **this** app registration.
 2. **Update the connection.** Power Automate → **Connections** → the **PPINV Graph Token** connection → **⋮** → **Edit** → enter the client ID and the new secret → **Save**.
-3. **Check it.** Run **PPINV - Microsoft 365 Copilot Credits**. **Sync history** must say **Succeeded**.
+3. **Check it.** Run **PPINV - Microsoft 365 Copilot Credits** and **PPINV - Microsoft 365 Copilot Prompts**. **Sync history** must say **Succeeded** for both.
 4. **Delete the old secret** in Entra, and put the new expiry date in your calendar.
 
 If a connection has no **Edit**, create a new one, then open the solution → **Connection references** → the matching reference → choose the new connection → **Save**. Turn the flows that use it off and on, test, and delete the old connection.
@@ -49,7 +49,7 @@ Power Automate → **Connections** → **⋮** on the Office 365 Outlook connect
 
 ## 5. Installing a new version
 
-See [Upgrading](../README.md#upgrading). Order when you use the add-on: main solution, then the Graph connector, then the credits flow. Afterwards check that every PPINV flow is **On**.
+See [Upgrading](../README.md#upgrading). Order when you use the add-on: main solution, then the Graph connector, then the add-on's flows. Afterwards check that every PPINV flow is **On**.
 
 ## Yearly routine
 

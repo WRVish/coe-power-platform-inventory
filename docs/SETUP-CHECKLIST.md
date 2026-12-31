@@ -1,6 +1,6 @@
 # Setup checklist
 
-For version 1.4.0.0 or later. Tick each line after you have looked at it yourself: every line says where to look and what "done" looks like. The how-to for each step is in the [README](../README.md).
+For version 1.6.0.0 or later. Tick each line after you have looked at it yourself: every line says where to look and what "done" looks like. The how-to for each step is in the [README](../README.md).
 
 Copy this file (or print it) for your own records. Don't write passwords or secrets in it.
 
@@ -46,13 +46,13 @@ Copy this file (or print it) for your own records. Don't write passwords or secr
 - [ ] **Connector policies**: run **PPINV - Sync Connector Policies** once, after the 7 types. *Done: Sync history says Succeeded, **Policy by environment** lists every environment, and **Connector catalogue** opens on the connectors in use with their counts.* **Skipped** means your service account may not read them; the inventory still works. An empty **Connector policies** page means your tenant has no advanced connector policy. **Policy changes** stays empty until something changes. **Environment groups** lists the groups you see in the admin center.
 - [ ] **Alerts reach you.** In the app: **Admin** → **Settings** → **Alert email**. Also fill in the environment variable **ppinv_AlertEmail**, the backup address. *Done: both addresses are right. An email comes only when a sync needs attention.*
 
-## 6. Microsoft 365 credits add-on (optional)
+## 6. Microsoft 365 credits and prompts add-on (optional)
 
 Steps: [M365-COPILOT-ADDON.md](M365-COPILOT-ADDON.md).
 
-- [ ] **Its own app registration has only the Graph permissions you chose.** Entra → the app → **API permissions**. *Done: one or two `CopilotCostManagement` permissions, type Application, both **Granted**; no User.Read.*
+- [ ] **Its own app registration has only the Graph permissions you chose.** Entra → the app → **API permissions**. *Done: one or two `CopilotCostManagement` permissions, and `Reports.Read.All` if you want prompts; type Application, all **Granted**; no User.Read.*
 - [ ] **The connection works.** Power Automate → **Connections**. *Done: **PPINV Graph Token** says Connected.*
-- [ ] **The flow is On and worked.** *Done: **Sync history** has a Succeeded row for Microsoft 365 Copilot credits.*
+- [ ] **Both flows are On and worked.** *Done: **Sync history** has a Succeeded row for Microsoft 365 Copilot credits and one for Microsoft 365 Copilot prompts.*
 - [ ] **The figure is right.** *Done: **Other Copilot credits** matches Microsoft 365 admin center → **Copilot** → **Cost management**.*
 - [ ] **Its secret's expiry date is in your calendar.** The app doesn't remind you of this one. Expires on: ____________
 
@@ -65,13 +65,22 @@ Steps: [ROLE-BASED-ACCESS.md](ROLE-BASED-ACCESS.md).
 - [ ] **Each group has a team in its own business unit.** The environment → **Teams**. *Done: team type Microsoft Entra ID Security Group, with only PPINV App User and PPINV Inventory Reader.*
 - [ ] **Environments are mapped.** PP Inventory → **Admin** → **Environment access**. *Done: each team's environments show its business unit under **Who sees it**.*
 - [ ] **A sync has run since the mapping.** *Done: the status on **Environment access** is **Applied**.*
-- [ ] **A team member sees only their own data.** Sign in as a member in a private window and open the app. *Done: only that business unit's environments are listed, and the overview has only the **Summary** and **Copilot credits** tabs, and the menu has no **Connector catalogue** or **People**.*
+- [ ] **A team member sees only their own data.** Sign in as a member in a private window and open the app. *Done: only that business unit's environments are listed, and the overview has only the **Summary** tab, and the menu has no **Connector catalogue** or **People**.*
 
 ## 8. After go-live
 
 - [ ] **The secret's expiry date is entered.** In the app: **Admin** → **Settings** → **Secret expiry date**. *Done: after the next environment sync, the overview's **Sync and data checks** tab shows the date and the days left.*
 - [ ] **You know what happens if the flow owner leaves.** *Done: a Process licence, or flows owned by the app registration (README, optional C).*
 - [ ] **Someone owns the yearly secret renewal** and knows [the steps](SECRETS-AND-MAINTENANCE.md). Name: ____________
+
+## 9. Power BI (optional)
+
+Steps: [POWER-BI.md](POWER-BI.md).
+
+- [ ] **The report shows your data.** Compare its Overview with the app's. *Done: the number of items is the same after a fresh load.*
+- [ ] **Departments are filled.** They come from each person's **Department** in Entra. *Done: few items show **Not given**.*
+- [ ] **It loads every day.** Power BI → the semantic model → **Settings** → **Refresh**. *Done: a daily time is set, with mail on failure.*
+- [ ] **Only main admins can open it.** *Done: the workspace and report are shared with nobody else.*
 
 ---
 

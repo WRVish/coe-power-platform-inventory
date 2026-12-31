@@ -2,7 +2,7 @@
 
 For the person who maintains or changes the app. Installing it? Use the [main README](../README.md) instead.
 
-Almost everything can be changed **by clicking in the portals**. No scripts, code or AI tools are needed, with one exception: the six custom pages (**Overview**, **Monthly report**, **Clean-up**, **Ownership**, **Environment access**, **Settings**) are code. See [SCREENS.md](SCREENS.md#the-six-custom-pages).
+Almost everything can be changed **by clicking in the portals**. No scripts, code or AI tools are needed, with one exception: the seven custom pages (**Overview**, **Copilot usage**, **Monthly report**, **Clean-up**, **Ownership**, **Environment access**, **Settings**) are code. See [SCREENS.md](SCREENS.md#the-seven-custom-pages).
 
 | I want to… | Read |
 |---|---|
@@ -23,7 +23,7 @@ Don't change the live app directly. Changes made on top of a managed solution st
 3. Do [Install](../README.md#install) steps 2 to 5, so you have real data to test with.
 4. Make changes inside the solution: Power Apps → **Solutions** → **PP Inventory Dashboard**.
 
-For the optional Microsoft 365 add-on, import its two unmanaged files the same way: the connector first, then the flow.
+For the optional Microsoft 365 add-on, import its two unmanaged files the same way: the connector first, then the flows.
 
 Your changes aren't part of this repository's next version. Keep a list of them, so you can repeat them after you take a newer version.
 
