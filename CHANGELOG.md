@@ -2,6 +2,19 @@
 
 Newest first. How to upgrade: [README](README.md#upgrading).
 
+## 1.5.0.0 (add-on 1.2.0.0, user list import 1.0.0.0), branch `custom-user-list`
+**If you use the Microsoft 365 add-on, update both: the main app first, then the add-on.**
+
+New
+- **User list from your own CSV file** (optional): departments, divisions, entity and more, matched by email. [How](docs/USER-LIST.md).
+- **Power BI report** (optional), directly on the Dataverse tables, with filters for department, division, entity and item type. [How](docs/POWER-BI.md).
+- **Copilot prompts** (add-on): per day for the whole tenant, per person and month if names are shown in your reports. Needs one more Graph permission.
+- Page **Copilot usage** and one menu group **Copilot** for credits, Cowork and prompts.
+
+Changed
+- The Overview's **Copilot credits** tab moved to the **Copilot usage** page.
+- Menu names: **Copilot Studio credits**, **Cowork and other credits** and **Prompts by user** replace the four entries by month and by day. The daily lists open from the **Copilot usage** page.
+
 ## 1.4.0.0 (add-on 1.1.0.0)
 **If you use the Microsoft 365 credits add-on, update both: the main app first, then the add-on.**
 

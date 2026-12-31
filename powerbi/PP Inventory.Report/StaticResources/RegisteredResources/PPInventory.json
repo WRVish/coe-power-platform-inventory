@@ -1,0 +1,16 @@
+{
+  "name": "PPInventory",
+  "dataColors": [
+    "#2a78d6",
+    "#1baf7a",
+    "#eda100",
+    "#4a3aa7",
+    "#d6456a",
+    "#6b7a8f"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#242424",
+  "tableAccent": "#2a78d6",
+  "foregroundNeutralSecondary": "#424242",
+  "foregroundNeutralTertiary": "#616161"
+}

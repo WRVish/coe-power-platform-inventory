@@ -6,8 +6,8 @@ The solution uses one app registration. The optional Microsoft 365 credits add-o
 |---|---|---|
 | Suggested name | PPINV-Dataverse-Sync | PPINV-Graph-Reader |
 | Needed for | Every install | Only the [Microsoft 365 Copilot credits add-on](M365-COPILOT-ADDON.md) |
-| What it does | Writes the inventory into Dataverse | Reads credit usage from Microsoft Graph |
-| API permissions | **None** | One or two read-only application permissions |
+| What it does | Writes the inventory into Dataverse | Reads credit usage and prompt counts from Microsoft Graph |
+| API permissions | **None** | Up to three read-only application permissions |
 | Admin consent | Not needed | **Needed**, once |
 | Rights in Dataverse | Application user with only **PPINV Inventory Sync** | None |
 | Used by the connection | Microsoft Dataverse (service principal) | **PPINV Graph Token** (custom connector) |
@@ -37,8 +37,9 @@ Entra admin center (entra.microsoft.com) → **App registrations**.
    |---|---|---|
    | `CopilotCostManagement-Reports.Read.All` | Credits per service, for the whole tenant | Yes |
    | `CopilotCostManagement-UserData.Read.All` | Credits **per person**. Personal data: check your privacy rules first. | Optional |
+   | `Reports.Read.All` | Microsoft 365 usage reports, used here for **Copilot prompt counts**. It allows reading all usage reports. | Only for prompts |
 
-4. **Grant admin consent for (your tenant)** → **Yes**. Both rows must show a green **Granted**. This usually needs a **Global Administrator** or **Privileged Role Administrator**; if the button is grey, ask one of them.
+4. **Grant admin consent for (your tenant)** → **Yes**. Every row must show a green **Granted**. This usually needs a **Global Administrator** or **Privileged Role Administrator**; if the button is grey, ask one of them.
 5. **Certificates & secrets** → **New client secret**, as above. Copy the **Value** and note the expiry date in your calendar.
 6. **Overview** → copy the client ID and tenant ID.
 7. Continue with [M365-COPILOT-ADDON.md](M365-COPILOT-ADDON.md).

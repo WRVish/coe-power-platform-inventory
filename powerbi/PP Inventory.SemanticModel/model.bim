@@ -1,0 +1,1462 @@
+{
+  "compatibilityLevel": 1601,
+  "model": {
+    "culture": "en-US",
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "discourageImplicitMeasures": true,
+    "sourceQueryCulture": "en-US",
+    "tables": [
+      {
+        "name": "Items",
+        "columns": [
+          {
+            "name": "Item ID",
+            "dataType": "string",
+            "sourceColumn": "Item ID",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Item",
+            "dataType": "string",
+            "sourceColumn": "Item",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Item type",
+            "dataType": "string",
+            "sourceColumn": "Item type",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Environment",
+            "dataType": "string",
+            "sourceColumn": "Environment",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Owner",
+            "dataType": "string",
+            "sourceColumn": "Owner",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Person key",
+            "dataType": "string",
+            "sourceColumn": "Person key",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Created month",
+            "dataType": "dateTime",
+            "sourceColumn": "Created month",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Created",
+            "dataType": "dateTime",
+            "sourceColumn": "Created",
+            "summarizeBy": "none",
+            "formatString": "dd MMM yyyy"
+          },
+          {
+            "name": "Last used",
+            "dataType": "dateTime",
+            "sourceColumn": "Last used",
+            "summarizeBy": "none",
+            "formatString": "dd MMM yyyy"
+          },
+          {
+            "name": "Days since last use",
+            "dataType": "int64",
+            "sourceColumn": "Days since last use",
+            "summarizeBy": "none",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Status",
+            "dataType": "string",
+            "sourceColumn": "Status",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Premium",
+            "dataType": "string",
+            "sourceColumn": "Premium",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Unused",
+            "dataType": "boolean",
+            "sourceColumn": "Unused",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "No recorded use",
+            "dataType": "boolean",
+            "sourceColumn": "No recorded use",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Switched off",
+            "dataType": "boolean",
+            "sourceColumn": "Switched off",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Owner inactive",
+            "dataType": "boolean",
+            "sourceColumn": "Owner inactive",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Owner not in user list",
+            "dataType": "boolean",
+            "sourceColumn": "Owner not in user list",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "No person",
+            "dataType": "boolean",
+            "sourceColumn": "No person",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Needs a check",
+            "dataType": "boolean",
+            "sourceColumn": "Needs a check",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Reasons",
+            "dataType": "string",
+            "sourceColumn": "Reasons",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Items",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Today = Date.From(DateTimeZone.RemoveZone(DateTimeZone.UtcNow())),",
+                "    All = Table.Combine({",
+                "        #\"Items of type\"(\"canvasapp\", \"Canvas apps\", {\"ppinv_usespremium\"}),",
+                "        #\"Items of type\"(\"codeapp\", \"Code apps\", {\"ppinv_usespremium\"}),",
+                "        #\"Items of type\"(\"modeldrivenapp\", \"Model-driven apps\", {\"ppinv_usespremium\"}),",
+                "        #\"Items of type\"(\"cloudflow\", \"Cloud flows\", {\"ppinv_status\", \"ppinv_usespremium\"}),",
+                "        #\"Items of type\"(\"agentflow\", \"Agent flows\", {\"ppinv_status\", \"ppinv_usespremium\"}),",
+                "        #\"Items of type\"(\"agent\", \"Agents\", {\"ppinv_usespremium\"}),",
+                "        #\"Items of type\"(\"pagessite\", \"Power Pages sites\", {\"ppinv_status\"})",
+                "    }),",
+                "    Ids = Table.TransformColumns(All, {{\"Item ID\", each Text.Lower(Text.From(_)), type text}, {\"Person ID\", each if _ = null then \"\" else Text.Lower(Text.From(_)), type text}, {\"ppinv_environmentname\", each if (_ ?? \"\") = \"\" then \"Not given\" else _, type text}, {\"ppinv_createdat\", each if _ = null then null else Date.From(_), type nullable date}, {\"ppinv_lastused\", each if _ = null then null else Date.From(_), type nullable date}}),",
+                "    Joined = Table.NestedJoin(Ids, {\"Person ID\"}, #\"Person of item\", {\"Person ID\"}, \"p\", JoinKind.LeftOuter),",
+                "    Person = Table.ExpandTableColumn(Joined, \"p\", {\"Person key\", \"Owner status\"}),",
+                "    Key = Table.ReplaceValue(Person, null, \"No person\", Replacer.ReplaceValue, {\"Person key\"}),",
+                "    Owner = Table.AddColumn(Key, \"Owner\", each if ([ppinv_ownername] ?? \"\") <> \"\" then [ppinv_ownername] else if ([ppinv_createdbyname] ?? \"\") <> \"\" then [ppinv_createdbyname] & \" (creator)\" else \"\", type text),",
+                "    Days = Table.AddColumn(Owner, \"Days since last use\", each if [ppinv_lastused] = null then null else List.Max({0, Duration.Days(Today - [ppinv_lastused])}), Int64.Type),",
+                "    Unused = Table.AddColumn(Days, \"Unused\", each [Days since last use] <> null and [Days since last use] >= #\"Unused days\", type logical),",
+                "    NoUse = Table.AddColumn(Unused, \"No recorded use\", each [Days since last use] = null, type logical),",
+                "    Off = Table.AddColumn(NoUse, \"Switched off\", each List.Contains({\"Deactivated\", \"Suspended\"}, [ppinv_status]), type logical),",
+                "    Inactive = Table.AddColumn(Off, \"Owner inactive\", each ([Owner status] ?? \"\") <> \"\" and Text.Lower([Owner status]) <> \"active\", type logical),",
+                "    Missing = Table.AddColumn(Inactive, \"Owner not in user list\", each [Person key] = \"Not in user list\", type logical),",
+                "    Nobody = Table.AddColumn(Missing, \"No person\", each [Person key] = \"No person\", type logical),",
+                "    Reasons = Table.AddColumn(Nobody, \"Reasons\", each Text.Combine(List.Select({if [Unused] then \"Unused \" & Text.From(#\"Unused days\") & \"+ days\" else null, if [No recorded use] then \"No recorded use\" else null, if [Switched off] then \"Switched off\" else null, if [Owner inactive] then \"Owner inactive\" else null, if [Owner not in user list] then \"Owner not in user list\" else null, if [No person] then \"No person\" else null}, each _ <> null), \", \"), type text),",
+                "    Check = Table.AddColumn(Reasons, \"Needs a check\", each [Reasons] <> \"\", type logical),",
+                "    Premium = Table.AddColumn(Check, \"Premium\", each if [ppinv_usespremium] = true then \"Yes\" else \"No\", type text),",
+                "    Named = Table.RenameColumns(Premium, {{\"ppinv_name\", \"Item\"}, {\"ppinv_environmentname\", \"Environment\"}, {\"ppinv_createdat\", \"Created\"}, {\"ppinv_lastused\", \"Last used\"}, {\"ppinv_status\", \"Status\"}})",
+                "in",
+                "    Table.SelectColumns(Table.AddColumn(Named, \"Created month\", each if [Created] = null then null else Date.StartOfMonth([Created]), type nullable date), {\"Item ID\", \"Item\", \"Item type\", \"Environment\", \"Owner\", \"Person key\", \"Created month\", \"Created\", \"Last used\", \"Days since last use\", \"Status\", \"Premium\", \"Unused\", \"No recorded use\", \"Switched off\", \"Owner inactive\", \"Owner not in user list\", \"No person\", \"Needs a check\", \"Reasons\"})"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Item count",
+            "expression": "COUNTROWS(Items)",
+            "formatString": "#,0"
+          },
+          {
+            "name": "All items",
+            "expression": "COALESCE(COUNTROWS(Items), 0)",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Apps",
+            "expression": "COALESCE(CALCULATE(COUNTROWS(Items), 'Item types'[Type group] = \"Apps\"), 0)",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Flows",
+            "expression": "COALESCE(CALCULATE(COUNTROWS(Items), 'Item types'[Type group] = \"Flows\"), 0)",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Agents",
+            "expression": "COALESCE(CALCULATE(COUNTROWS(Items), 'Item types'[Type group] = \"Agents\"), 0)",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Sites",
+            "expression": "COALESCE(CALCULATE(COUNTROWS(Items), 'Item types'[Type group] = \"Sites\"), 0)",
+            "formatString": "#,0"
+          },
+          {
+            "name": "New items",
+            "expression": "IF(NOT ISBLANK(MAX('Created months'[Created month])), COUNTROWS(Items))",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Items to check",
+            "expression": "COALESCE(CALCULATE(COUNTROWS(Items), Items[Needs a check] = TRUE()), 0)",
+            "formatString": "#,0"
+          },
+          {
+            "name": "To check",
+            "expression": "CALCULATE(COUNTROWS(Items), KEEPFILTERS(Items[Needs a check] = TRUE()))",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Unused items",
+            "expression": "COALESCE(CALCULATE(COUNTROWS(Items), Items[Unused] = TRUE()), 0)",
+            "formatString": "#,0"
+          },
+          {
+            "name": "No recorded use items",
+            "expression": "COALESCE(CALCULATE(COUNTROWS(Items), Items[No recorded use] = TRUE()), 0)",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Switched off items",
+            "expression": "COALESCE(CALCULATE(COUNTROWS(Items), Items[Switched off] = TRUE()), 0)",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Owner inactive items",
+            "expression": "COALESCE(CALCULATE(COUNTROWS(Items), Items[Owner inactive] = TRUE()), 0)",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Owner not in user list items",
+            "expression": "COALESCE(CALCULATE(COUNTROWS(Items), Items[Owner not in user list] = TRUE()), 0)",
+            "formatString": "#,0"
+          },
+          {
+            "name": "No person items",
+            "expression": "COALESCE(CALCULATE(COUNTROWS(Items), Items[No person] = TRUE()), 0)",
+            "formatString": "#,0"
+          }
+        ]
+      },
+      {
+        "name": "People",
+        "columns": [
+          {
+            "name": "Person key",
+            "dataType": "string",
+            "sourceColumn": "Person key",
+            "summarizeBy": "none",
+            "isKey": true,
+            "isHidden": true
+          },
+          {
+            "name": "Person",
+            "dataType": "string",
+            "sourceColumn": "Person",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Entity",
+            "dataType": "string",
+            "sourceColumn": "Entity",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Division",
+            "dataType": "string",
+            "sourceColumn": "Division",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Department",
+            "dataType": "string",
+            "sourceColumn": "Department",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Account status",
+            "dataType": "string",
+            "sourceColumn": "Account status",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "People",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Rows = #\"Dataverse table\"(\"ppinv_directoryuser\", {\"ppinv_email\", \"ppinv_name\", \"ppinv_entity\", \"ppinv_division\", \"ppinv_department\", \"ppinv_active\"}),",
+                "    Key = Table.TransformColumns(Rows, {{\"ppinv_email\", each Text.Lower(Text.Trim(_)), type text}}),",
+                "    Named = Table.RenameColumns(Key, {{\"ppinv_email\", \"Person key\"}, {\"ppinv_name\", \"Person\"}, {\"ppinv_entity\", \"Entity\"}, {\"ppinv_division\", \"Division\"}, {\"ppinv_department\", \"Department\"}, {\"ppinv_active\", \"Account status\"}}),",
+                "    Filled = Table.TransformColumns(Named, List.Transform({\"Entity\", \"Division\", \"Department\"}, (c) => {c, each if _ = null or Text.Trim(_) = \"\" then \"Others\" else _, type text})),",
+                "    Rest = #table({\"Person key\", \"Person\", \"Entity\", \"Division\", \"Department\", \"Account status\"}, List.Transform({\"Not in user list\", \"No person\"}, (x) => {x, x, x, x, x, null})),",
+                "    All = Table.Combine({Filled, Rest})",
+                "in",
+                "    Table.TransformColumnTypes(All, {{\"Person key\", type text}, {\"Person\", type text}, {\"Entity\", type text}, {\"Division\", type text}, {\"Department\", type text}, {\"Account status\", type text}})"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Active people",
+            "expression": "COALESCE(CALCULATE(COUNTROWS(People), KEEPFILTERS(People[Account status] = \"Active\")), 0)",
+            "formatString": "#,0"
+          }
+        ]
+      },
+      {
+        "name": "Item types",
+        "columns": [
+          {
+            "name": "Item type",
+            "dataType": "string",
+            "sourceColumn": "Item type",
+            "summarizeBy": "none",
+            "sortByColumn": "Type order"
+          },
+          {
+            "name": "Type group",
+            "dataType": "string",
+            "sourceColumn": "Type group",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Type order",
+            "dataType": "int64",
+            "sourceColumn": "Type order",
+            "summarizeBy": "none",
+            "isHidden": true
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Item types",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "#table(type table [#\"Item type\" = text, #\"Type group\" = text, #\"Type order\" = Int64.Type], {{\"Canvas apps\", \"Apps\", 1}, {\"Code apps\", \"Apps\", 2}, {\"Model-driven apps\", \"Apps\", 3}, {\"Cloud flows\", \"Flows\", 4}, {\"Agent flows\", \"Flows\", 5}, {\"Agents\", \"Agents\", 6}, {\"Power Pages sites\", \"Sites\", 7}})"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "Months",
+        "columns": [
+          {
+            "name": "Month",
+            "dataType": "dateTime",
+            "sourceColumn": "Month",
+            "summarizeBy": "none",
+            "formatString": "MMM yyyy"
+          },
+          {
+            "name": "Month name",
+            "dataType": "string",
+            "sourceColumn": "Month name",
+            "summarizeBy": "none",
+            "sortByColumn": "Month order"
+          },
+          {
+            "name": "Month order",
+            "dataType": "int64",
+            "sourceColumn": "Month order",
+            "summarizeBy": "none",
+            "isHidden": true
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Months",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Starts = List.RemoveNulls(List.Combine(List.Transform({{\"ppinv_creditmonthly\", \"ppinv_monthstart\"}, {\"ppinv_m365creditmonth\", \"ppinv_monthstart\"}, {\"ppinv_copilotuser\", \"ppinv_monthstart\"}, {\"ppinv_monthlysnapshot\", \"ppinv_monthstart\"}, {\"ppinv_copilotday\", \"ppinv_usagedate\"}, {\"ppinv_creditdaily\", \"ppinv_usagedate\"}, {\"ppinv_m365credit\", \"ppinv_usagedate\"}}, each List.Distinct(Table.Column(#\"Dataverse table\"(_{0}, {_{1}}), _{1}))))),",
+                "    This = Date.StartOfMonth(Date.From(DateTimeZone.RemoveZone(DateTimeZone.UtcNow()))),",
+                "    Known = List.Transform(Starts, each Date.StartOfMonth(Date.From(_))),",
+                "    First = List.Min(Known & {This}),",
+                "    Last = List.Max(Known & {This}),",
+                "    Count = (Date.Year(Last) - Date.Year(First)) * 12 + Date.Month(Last) - Date.Month(First) + 1,",
+                "    Rows = List.Transform({0 .. Count - 1}, each let d = Date.AddMonths(First, _) in {d, Date.ToText(d, [Format = \"MMM yyyy\", Culture = \"en-GB\"]), Date.Year(d) * 100 + Date.Month(d)})",
+                "in",
+                "    #table(type table [Month = date, #\"Month name\" = text, #\"Month order\" = Int64.Type], Rows)"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "Credits",
+        "columns": [
+          {
+            "name": "Month",
+            "dataType": "dateTime",
+            "sourceColumn": "Month",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Source",
+            "dataType": "string",
+            "sourceColumn": "Source",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Agent",
+            "dataType": "string",
+            "sourceColumn": "Agent",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Agent ID",
+            "dataType": "string",
+            "sourceColumn": "Agent ID",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Environment",
+            "dataType": "string",
+            "sourceColumn": "Environment",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "User",
+            "dataType": "string",
+            "sourceColumn": "User",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Person key",
+            "dataType": "string",
+            "sourceColumn": "Person key",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Last used",
+            "dataType": "dateTime",
+            "sourceColumn": "Last used",
+            "summarizeBy": "none",
+            "formatString": "dd MMM yyyy"
+          },
+          {
+            "name": "Credits used",
+            "dataType": "double",
+            "sourceColumn": "Credits used",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Billed",
+            "dataType": "double",
+            "sourceColumn": "Billed",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Non-billed",
+            "dataType": "double",
+            "sourceColumn": "Non-billed",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Session count",
+            "dataType": "double",
+            "sourceColumn": "Session count",
+            "summarizeBy": "none",
+            "isHidden": true
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Credits",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Studio = Table.SelectRows(#\"Dataverse table\"(\"ppinv_creditmonthly\", {\"ppinv_level\", \"ppinv_monthstart\", \"ppinv_resourceid\", \"ppinv_resourcename\", \"ppinv_environmentname\", \"ppinv_totalcredits\", \"ppinv_billedcredits\", \"ppinv_nonbilledcredits\"}), each [ppinv_level] = \"Agent\"),",
+                "    Id = Table.AddColumn(Studio, \"Agent ID\", each Text.Lower(Text.Trim([ppinv_resourceid] ?? \"\")), type text),",
+                "    Agents = Table.TransformColumns(#\"Dataverse table\"(\"ppinv_agent\", {\"ppinv_agentid\", \"ppinv_agentperson\"}), {{\"ppinv_agentid\", each Text.Lower(Text.From(_)), type text}, {\"ppinv_agentperson\", each if _ = null then \"\" else Text.Lower(Text.From(_)), type text}}),",
+                "    ToAgent = Table.ExpandTableColumn(Table.NestedJoin(Id, {\"Agent ID\"}, Agents, {\"ppinv_agentid\"}, \"a\", JoinKind.LeftOuter), \"a\", {\"ppinv_agentperson\"}),",
+                "    ToPerson = Table.ExpandTableColumn(Table.NestedJoin(ToAgent, {\"ppinv_agentperson\"}, #\"Person of item\", {\"Person ID\"}, \"p\", JoinKind.LeftOuter), \"p\", {\"Person key\"}),",
+                "    Owned = Table.AddColumn(Table.ReplaceValue(ToPerson, null, \"No person\", Replacer.ReplaceValue, {\"Person key\"}), \"Source\", each \"Copilot Studio\", type text),",
+                "    StudioRows = Table.RenameColumns(Owned, {{\"ppinv_monthstart\", \"Month\"}, {\"ppinv_resourcename\", \"Agent\"}, {\"ppinv_environmentname\", \"Environment\"}, {\"ppinv_totalcredits\", \"Credits used\"}, {\"ppinv_billedcredits\", \"Billed\"}, {\"ppinv_nonbilledcredits\", \"Non-billed\"}}),",
+                "    Other = Table.SelectRows(#\"Dataverse table\"(\"ppinv_m365creditmonth\", {\"ppinv_level\", \"ppinv_monthstart\", \"ppinv_useremail\", \"ppinv_username\", \"ppinv_credits\", \"ppinv_sessions\", \"ppinv_lastused\"}), each [ppinv_level] = \"User\"),",
+                "    OtherRows = Table.RenameColumns(Table.AddColumn(#\"Person of email\"(Other, \"ppinv_useremail\"), \"Source\", each \"Cowork and other\", type text), {{\"ppinv_monthstart\", \"Month\"}, {\"ppinv_credits\", \"Credits used\"}, {\"ppinv_username\", \"User\"}, {\"ppinv_sessions\", \"Session count\"}, {\"ppinv_lastused\", \"Last used\"}}),",
+                "    All = Table.SelectColumns(Table.Combine({StudioRows, OtherRows}), {\"Month\", \"Source\", \"Agent\", \"Agent ID\", \"Environment\", \"User\", \"Person key\", \"Credits used\", \"Billed\", \"Non-billed\", \"Session count\", \"Last used\"}, MissingField.UseNull),",
+                "    Number = (c) => {c, each if _ = null then null else Number.From(_), type nullable number}",
+                "in",
+                "    Table.TransformColumns(All, {{\"Month\", each Date.StartOfMonth(Date.From(_)), type date}, {\"Last used\", each if _ = null then null else Date.From(_), type nullable date}, Number(\"Credits used\"), Number(\"Billed\"), Number(\"Non-billed\"), Number(\"Session count\")})"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Credits total",
+            "expression": "SUM(Credits[Credits used])",
+            "formatString": "#,0.00"
+          },
+          {
+            "name": "All credits",
+            "expression": "COALESCE([Credits total], 0)",
+            "formatString": "#,0.00"
+          },
+          {
+            "name": "Copilot Studio credits",
+            "expression": "COALESCE(CALCULATE([Credits total], Credits[Source] = \"Copilot Studio\"), 0)",
+            "formatString": "#,0.00"
+          },
+          {
+            "name": "Cowork and other credits",
+            "expression": "COALESCE(CALCULATE([Credits total], Credits[Source] = \"Cowork and other\"), 0)",
+            "formatString": "#,0.00"
+          },
+          {
+            "name": "Billed credits",
+            "expression": "COALESCE(SUM(Credits[Billed]), 0)",
+            "formatString": "#,0.00"
+          },
+          {
+            "name": "Non-billed credits",
+            "expression": "COALESCE(SUM(Credits[Non-billed]), 0)",
+            "formatString": "#,0.00"
+          },
+          {
+            "name": "Billed total",
+            "expression": "SUM(Credits[Billed])",
+            "formatString": "#,0.00"
+          },
+          {
+            "name": "Non-billed total",
+            "expression": "SUM(Credits[Non-billed])",
+            "formatString": "#,0.00"
+          },
+          {
+            "name": "Agents and workflows with credits",
+            "expression": "COALESCE(CALCULATE(DISTINCTCOUNT(Credits[Agent ID]), Credits[Source] = \"Copilot Studio\", Credits[Credits used] > 0), 0)",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Sessions",
+            "expression": "SUM(Credits[Session count])",
+            "formatString": "#,0"
+          },
+          {
+            "name": "All sessions",
+            "expression": "COALESCE([Sessions], 0)",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Cowork users",
+            "expression": "COALESCE(CALCULATE(DISTINCTCOUNT(Credits[User]), Credits[Source] = \"Cowork and other\", Credits[Credits used] > 0), 0)",
+            "formatString": "#,0"
+          }
+        ]
+      },
+      {
+        "name": "Credit days",
+        "columns": [
+          {
+            "name": "Date",
+            "dataType": "dateTime",
+            "sourceColumn": "Date",
+            "summarizeBy": "none",
+            "formatString": "dd MMM yyyy"
+          },
+          {
+            "name": "Month",
+            "dataType": "dateTime",
+            "sourceColumn": "Month",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Source",
+            "dataType": "string",
+            "sourceColumn": "Source",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Feature",
+            "dataType": "string",
+            "sourceColumn": "Feature",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Channel",
+            "dataType": "string",
+            "sourceColumn": "Channel",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Person key",
+            "dataType": "string",
+            "sourceColumn": "Person key",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Day credits used",
+            "dataType": "double",
+            "sourceColumn": "Day credits used",
+            "summarizeBy": "none",
+            "isHidden": true
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Credit days",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Studio = Table.SelectRows(#\"Dataverse table\"(\"ppinv_creditdaily\", {\"ppinv_source\", \"ppinv_usagedate\", \"ppinv_resourceid\", \"ppinv_feature\", \"ppinv_channel\", \"ppinv_totalcredits\"}), each [ppinv_source] = \"Agent\"),",
+                "    Id = Table.AddColumn(Studio, \"Agent ID\", each Text.Lower(Text.Trim([ppinv_resourceid] ?? \"\")), type text),",
+                "    Agents = Table.TransformColumns(#\"Dataverse table\"(\"ppinv_agent\", {\"ppinv_agentid\", \"ppinv_agentperson\"}), {{\"ppinv_agentid\", each Text.Lower(Text.From(_)), type text}, {\"ppinv_agentperson\", each if _ = null then \"\" else Text.Lower(Text.From(_)), type text}}),",
+                "    ToAgent = Table.ExpandTableColumn(Table.NestedJoin(Id, {\"Agent ID\"}, Agents, {\"ppinv_agentid\"}, \"a\", JoinKind.LeftOuter), \"a\", {\"ppinv_agentperson\"}),",
+                "    ToPerson = Table.ExpandTableColumn(Table.NestedJoin(ToAgent, {\"ppinv_agentperson\"}, #\"Person of item\", {\"Person ID\"}, \"p\", JoinKind.LeftOuter), \"p\", {\"Person key\"}),",
+                "    Owned = Table.AddColumn(Table.ReplaceValue(ToPerson, null, \"No person\", Replacer.ReplaceValue, {\"Person key\"}), \"Source\", each \"Copilot Studio\", type text),",
+                "    StudioRows = Table.RenameColumns(Owned, {{\"ppinv_usagedate\", \"Date\"}, {\"ppinv_feature\", \"Feature\"}, {\"ppinv_channel\", \"Channel\"}, {\"ppinv_totalcredits\", \"Day credits used\"}}),",
+                "    Other = Table.SelectRows(#\"Dataverse table\"(\"ppinv_m365credit\", {\"ppinv_level\", \"ppinv_usagedate\", \"ppinv_useremail\", \"ppinv_credits\"}), each [ppinv_level] = \"User\"),",
+                "    OtherRows = Table.RenameColumns(Table.AddColumn(#\"Person of email\"(Other, \"ppinv_useremail\"), \"Source\", each \"Cowork and other\", type text), {{\"ppinv_usagedate\", \"Date\"}, {\"ppinv_credits\", \"Day credits used\"}}),",
+                "    All = Table.SelectColumns(Table.Combine({StudioRows, OtherRows}), {\"Date\", \"Source\", \"Feature\", \"Channel\", \"Person key\", \"Day credits used\"}, MissingField.UseNull),",
+                "    Typed = Table.TransformColumns(All, {{\"Date\", each Date.From(_), type date}, {\"Feature\", each if (_ ?? \"\") = \"\" then \"Not given\" else _, type text}, {\"Channel\", each if (_ ?? \"\") = \"\" then \"Not given\" else _, type text}, {\"Day credits used\", each Number.From(_), type number}})",
+                "in",
+                "    Table.AddColumn(Typed, \"Month\", each Date.StartOfMonth([Date]), type date)"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Credits per day",
+            "expression": "SUM('Credit days'[Day credits used])",
+            "formatString": "#,0.00"
+          }
+        ]
+      },
+      {
+        "name": "Credit services",
+        "columns": [
+          {
+            "name": "Month",
+            "dataType": "dateTime",
+            "sourceColumn": "Month",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Service",
+            "dataType": "string",
+            "sourceColumn": "Service",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Service credits used",
+            "dataType": "double",
+            "sourceColumn": "Service credits used",
+            "summarizeBy": "none",
+            "isHidden": true
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Credit services",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Rows = Table.SelectRows(#\"Dataverse table\"(\"ppinv_m365creditmonth\", {\"ppinv_level\", \"ppinv_monthstart\", \"ppinv_serviceid\", \"ppinv_credits\"}), each [ppinv_level] = \"Service\"),",
+                "    Named = Table.RenameColumns(Rows, {{\"ppinv_monthstart\", \"Month\"}, {\"ppinv_serviceid\", \"Service\"}, {\"ppinv_credits\", \"Service credits used\"}})",
+                "in",
+                "    Table.TransformColumns(Table.SelectColumns(Named, {\"Month\", \"Service\", \"Service credits used\"}), {{\"Month\", each Date.StartOfMonth(Date.From(_)), type date}, {\"Service\", each if (_ ?? \"\") = \"\" then \"Not given\" else Text.Proper(_), type text}, {\"Service credits used\", each Number.From(_), type number}})"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Service credits",
+            "expression": "SUM('Credit services'[Service credits used])",
+            "formatString": "#,0.00"
+          }
+        ]
+      },
+      {
+        "name": "Prompts",
+        "columns": [
+          {
+            "name": "Month",
+            "dataType": "dateTime",
+            "sourceColumn": "Month",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "User",
+            "dataType": "string",
+            "sourceColumn": "User",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Person key",
+            "dataType": "string",
+            "sourceColumn": "Person key",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Last used",
+            "dataType": "dateTime",
+            "sourceColumn": "Last used",
+            "summarizeBy": "none",
+            "formatString": "dd MMM yyyy"
+          },
+          {
+            "name": "Prompts sent",
+            "dataType": "int64",
+            "sourceColumn": "Prompts sent",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Days active",
+            "dataType": "int64",
+            "sourceColumn": "Days active",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Work chat sent",
+            "dataType": "int64",
+            "sourceColumn": "Work chat sent",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Web chat sent",
+            "dataType": "int64",
+            "sourceColumn": "Web chat sent",
+            "summarizeBy": "none",
+            "isHidden": true
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Prompts",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Rows = #\"Dataverse table\"(\"ppinv_copilotuser\", {\"ppinv_monthstart\", \"ppinv_useremail\", \"ppinv_username\", \"ppinv_prompts\", \"ppinv_activedays\", \"ppinv_chatwork\", \"ppinv_chatweb\", \"ppinv_lastused\"}),",
+                "    Key = #\"Person of email\"(Rows, \"ppinv_useremail\"),",
+                "    Named = Table.RenameColumns(Key, {{\"ppinv_monthstart\", \"Month\"}, {\"ppinv_username\", \"User\"}, {\"ppinv_prompts\", \"Prompts sent\"}, {\"ppinv_activedays\", \"Days active\"}, {\"ppinv_chatwork\", \"Work chat sent\"}, {\"ppinv_chatweb\", \"Web chat sent\"}, {\"ppinv_lastused\", \"Last used\"}}),",
+                "    Typed = Table.TransformColumns(Named, {{\"Month\", each Date.StartOfMonth(Date.From(_)), type date}, {\"Prompts sent\", each _, Int64.Type}, {\"Days active\", each _, Int64.Type}, {\"Work chat sent\", each _, Int64.Type}, {\"Web chat sent\", each _, Int64.Type}, {\"Last used\", each if _ = null then null else Date.From(_), type nullable date}})",
+                "in",
+                "    Table.SelectColumns(Typed, {\"Month\", \"User\", \"Person key\", \"Prompts sent\", \"Days active\", \"Work chat sent\", \"Web chat sent\", \"Last used\"})"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Prompts total",
+            "expression": "SUM(Prompts[Prompts sent])",
+            "formatString": "#,0"
+          },
+          {
+            "name": "All prompts",
+            "expression": "COALESCE([Prompts total], 0)",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Active days",
+            "expression": "SUM(Prompts[Days active])",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Work chat prompts",
+            "expression": "SUM(Prompts[Work chat sent])",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Web chat prompts",
+            "expression": "SUM(Prompts[Web chat sent])",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Copilot users",
+            "expression": "COALESCE(CALCULATE(DISTINCTCOUNT(Prompts[User]), Prompts[Prompts sent] > 0), 0)",
+            "formatString": "#,0"
+          }
+        ]
+      },
+      {
+        "name": "Tenant days",
+        "columns": [
+          {
+            "name": "Date",
+            "dataType": "dateTime",
+            "sourceColumn": "Date",
+            "summarizeBy": "none",
+            "formatString": "dd MMM yyyy"
+          },
+          {
+            "name": "Month",
+            "dataType": "dateTime",
+            "sourceColumn": "Month",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Tenant prompt count",
+            "dataType": "int64",
+            "sourceColumn": "Tenant prompt count",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Active that day",
+            "dataType": "int64",
+            "sourceColumn": "Active that day",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Licensed that day",
+            "dataType": "int64",
+            "sourceColumn": "Licensed that day",
+            "summarizeBy": "none",
+            "isHidden": true
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Tenant days",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Rows = #\"Dataverse table\"(\"ppinv_copilotday\", {\"ppinv_usagedate\", \"ppinv_prompts\", \"ppinv_activeusers\", \"ppinv_licensedusers\"}),",
+                "    Named = Table.RenameColumns(Rows, {{\"ppinv_usagedate\", \"Date\"}, {\"ppinv_prompts\", \"Tenant prompt count\"}, {\"ppinv_activeusers\", \"Active that day\"}, {\"ppinv_licensedusers\", \"Licensed that day\"}}),",
+                "    Typed = Table.TransformColumns(Named, {{\"Date\", each Date.From(_), type date}, {\"Tenant prompt count\", each Number.From(_ ?? 0), Int64.Type}, {\"Active that day\", each Number.From(_ ?? 0), Int64.Type}, {\"Licensed that day\", each Number.From(_ ?? 0), Int64.Type}})",
+                "in",
+                "    Table.AddColumn(Typed, \"Month\", each Date.StartOfMonth([Date]), type date)"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Tenant prompts",
+            "expression": "SUM('Tenant days'[Tenant prompt count])",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Copilot licences",
+            "expression": "VAR d = MAX('Tenant days'[Date]) RETURN COALESCE(CALCULATE(MAX('Tenant days'[Licensed that day]), 'Tenant days'[Date] = d), 0)",
+            "formatString": "#,0"
+          }
+        ]
+      },
+      {
+        "name": "Agents",
+        "columns": [
+          {
+            "name": "Agent ID",
+            "dataType": "string",
+            "sourceColumn": "Agent ID",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Agent",
+            "dataType": "string",
+            "sourceColumn": "Agent",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Environment",
+            "dataType": "string",
+            "sourceColumn": "Environment",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Owner",
+            "dataType": "string",
+            "sourceColumn": "Owner",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Person key",
+            "dataType": "string",
+            "sourceColumn": "Person key",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Published",
+            "dataType": "string",
+            "sourceColumn": "Published",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Use",
+            "dataType": "string",
+            "sourceColumn": "Use",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Last used",
+            "dataType": "dateTime",
+            "sourceColumn": "Last used",
+            "summarizeBy": "none",
+            "formatString": "dd MMM yyyy"
+          },
+          {
+            "name": "User sign-in",
+            "dataType": "string",
+            "sourceColumn": "User sign-in",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "AI model",
+            "dataType": "string",
+            "sourceColumn": "AI model",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Tools",
+            "dataType": "int64",
+            "sourceColumn": "Tools",
+            "summarizeBy": "none",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Knowledge",
+            "dataType": "int64",
+            "sourceColumn": "Knowledge",
+            "summarizeBy": "none",
+            "formatString": "#,0"
+          },
+          {
+            "name": "MCP",
+            "dataType": "string",
+            "sourceColumn": "MCP",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Premium",
+            "dataType": "string",
+            "sourceColumn": "Premium",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Quarantined",
+            "dataType": "string",
+            "sourceColumn": "Quarantined",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Credits used to date",
+            "dataType": "double",
+            "sourceColumn": "Credits used to date",
+            "summarizeBy": "none",
+            "formatString": "#,0.00"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Agents",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Today = Date.From(DateTimeZone.RemoveZone(DateTimeZone.UtcNow())),",
+                "    Rows = Table.SelectRows(#\"Dataverse table\"(\"ppinv_agent\", {\"ppinv_agentid\", \"ppinv_agentperson\", \"ppinv_name\", \"ppinv_environmentname\", \"ppinv_ownername\", \"ppinv_createdbyname\", \"ppinv_createdat\", \"ppinv_lastused\", \"ppinv_lastpublishedat\", \"ppinv_isdeleted\", \"ppinv_isquarantined\", \"ppinv_authentication\", \"ppinv_model\", \"ppinv_harness\", \"ppinv_toolcount\", \"ppinv_knowledgecount\", \"ppinv_usesmcp\", \"ppinv_usespremium\"}), each [ppinv_isdeleted] <> true),",
+                "    Ids = Table.TransformColumns(Rows, {{\"ppinv_agentid\", each Text.Lower(Text.From(_)), type text}, {\"ppinv_agentperson\", each if _ = null then \"\" else Text.Lower(Text.From(_)), type text}}),",
+                "    Person = Table.ExpandTableColumn(Table.NestedJoin(Ids, {\"ppinv_agentperson\"}, #\"Person of item\", {\"Person ID\"}, \"p\", JoinKind.LeftOuter), \"p\", {\"Person key\"}),",
+                "    Key = Table.ReplaceValue(Person, null, \"No person\", Replacer.ReplaceValue, {\"Person key\"}),",
+                "    Monthly = Table.TransformColumns(Table.SelectRows(#\"Dataverse table\"(\"ppinv_creditmonthly\", {\"ppinv_level\", \"ppinv_resourceid\", \"ppinv_totalcredits\"}), each [ppinv_level] = \"Agent\"), {{\"ppinv_resourceid\", each Text.Lower(Text.Trim(_ ?? \"\")), type text}}),",
+                "    UsedId = Table.Group(Monthly, {\"ppinv_resourceid\"}, {{\"Credits\", each List.Sum(List.Transform([ppinv_totalcredits], Number.From)), type number}}),",
+                "    Credits = Table.ExpandTableColumn(Table.NestedJoin(Key, {\"ppinv_agentid\"}, UsedId, {\"ppinv_resourceid\"}, \"c\", JoinKind.LeftOuter), \"c\", {\"Credits\"}, {\"Credits used to date\"}),",
+                "    Owner = Table.AddColumn(Credits, \"Owner\", each if ([ppinv_ownername] ?? \"\") <> \"\" then [ppinv_ownername] else if ([ppinv_createdbyname] ?? \"\") <> \"\" then [ppinv_createdbyname] & \" (creator)\" else \"\", type text),",
+                "    Published = Table.AddColumn(Owner, \"Published\", each if [ppinv_lastpublishedat] = null then \"Never\" else \"Yes\", type text),",
+                "    Use = Table.AddColumn(Published, \"Use\", each if [ppinv_lastused] = null then \"No recorded use\" else if Duration.Days(Today - Date.From([ppinv_lastused])) >= #\"Unused days\" then \"Unused \" & Text.From(#\"Unused days\") & \"+ days\" else \"Recently used\", type text),",
+                "    Yes = Table.TransformColumns(Use, {{\"ppinv_usesmcp\", each if _ = true then \"Yes\" else \"No\", type text}, {\"ppinv_usespremium\", each if _ = true then \"Yes\" else \"No\", type text}, {\"ppinv_isquarantined\", each if _ = true then \"Yes\" else \"No\", type text}, {\"ppinv_lastused\", each if _ = null then null else Date.From(_), type nullable date}, {\"ppinv_toolcount\", each if _ = null then null else Number.From(_), Int64.Type}, {\"ppinv_knowledgecount\", each if _ = null then null else Number.From(_), Int64.Type}, {\"ppinv_environmentname\", each if (_ ?? \"\") = \"\" then \"Not given\" else _, type text}, {\"ppinv_authentication\", each if (_ ?? \"\") = \"\" then \"Not given\" else _, type text}, {\"ppinv_model\", each if (_ ?? \"\") = \"\" then \"Not given\" else _, type text}}),",
+                "    Named = Table.RenameColumns(Yes, {{\"ppinv_agentid\", \"Agent ID\"}, {\"ppinv_name\", \"Agent\"}, {\"ppinv_environmentname\", \"Environment\"}, {\"ppinv_lastused\", \"Last used\"}, {\"ppinv_isquarantined\", \"Quarantined\"}, {\"ppinv_authentication\", \"User sign-in\"}, {\"ppinv_model\", \"AI model\"}, {\"ppinv_toolcount\", \"Tools\"}, {\"ppinv_knowledgecount\", \"Knowledge\"}, {\"ppinv_usesmcp\", \"MCP\"}, {\"ppinv_usespremium\", \"Premium\"}})",
+                "in",
+                "    Table.SelectColumns(Named, {\"Agent ID\", \"Agent\", \"Environment\", \"Owner\", \"Person key\", \"Published\", \"Use\", \"Last used\", \"User sign-in\", \"AI model\", \"Tools\", \"Knowledge\", \"MCP\", \"Premium\", \"Quarantined\", \"Credits used to date\"})"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Agent count",
+            "expression": "COUNTROWS(Agents)",
+            "formatString": "#,0"
+          },
+          {
+            "name": "All agents",
+            "expression": "COALESCE([Agent count], 0)",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Published agents",
+            "expression": "COALESCE(CALCULATE([Agent count], Agents[Published] = \"Yes\"), 0)",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Never published agents",
+            "expression": "COALESCE(CALCULATE([Agent count], Agents[Published] = \"Never\"), 0)",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Agents using MCP",
+            "expression": "COALESCE(CALCULATE([Agent count], Agents[MCP] = \"Yes\"), 0)",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Agents with no sign-in",
+            "expression": "COALESCE(CALCULATE([Agent count], Agents[User sign-in] = \"None\"), 0)",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Agents with no recorded use",
+            "expression": "COALESCE(CALCULATE([Agent count], Agents[Use] = \"No recorded use\"), 0)",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Quarantined agents",
+            "expression": "COALESCE(CALCULATE([Agent count], Agents[Quarantined] = \"Yes\"), 0)",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Unused agents",
+            "expression": "COALESCE(CALCULATE([Agent count], LEFT(Agents[Use], 6) = \"Unused\"), 0)",
+            "formatString": "#,0"
+          }
+        ]
+      },
+      {
+        "name": "Monthly items",
+        "columns": [
+          {
+            "name": "Month",
+            "dataType": "dateTime",
+            "sourceColumn": "Month",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Item type",
+            "dataType": "string",
+            "sourceColumn": "Item type",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Environment",
+            "dataType": "string",
+            "sourceColumn": "Environment",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Items counted",
+            "dataType": "int64",
+            "sourceColumn": "Items counted",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Unused counted",
+            "dataType": "int64",
+            "sourceColumn": "Unused counted",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "No use counted",
+            "dataType": "int64",
+            "sourceColumn": "No use counted",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Off counted",
+            "dataType": "int64",
+            "sourceColumn": "Off counted",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Premium counted",
+            "dataType": "int64",
+            "sourceColumn": "Premium counted",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Removed counted",
+            "dataType": "int64",
+            "sourceColumn": "Removed counted",
+            "summarizeBy": "none",
+            "isHidden": true
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Monthly items",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Rows = #\"Dataverse table\"(\"ppinv_monthlysnapshot\", {\"ppinv_monthstart\", \"ppinv_runtype\", \"ppinv_environmentname\", \"ppinv_totalcount\", \"ppinv_unusedcount\", \"ppinv_unknownusecount\", \"ppinv_offcount\", \"ppinv_premiumcount\", \"ppinv_removedcount\"}),",
+                "    Named = Table.RenameColumns(Rows, {{\"ppinv_monthstart\", \"Month\"}, {\"ppinv_runtype\", \"Item type\"}, {\"ppinv_environmentname\", \"Environment\"}, {\"ppinv_totalcount\", \"Items counted\"}, {\"ppinv_unusedcount\", \"Unused counted\"}, {\"ppinv_unknownusecount\", \"No use counted\"}, {\"ppinv_offcount\", \"Off counted\"}, {\"ppinv_premiumcount\", \"Premium counted\"}, {\"ppinv_removedcount\", \"Removed counted\"}})",
+                "in",
+                "    Table.TransformColumns(Named, {{\"Month\", each Date.StartOfMonth(Date.From(_)), type date}, {\"Items counted\", each _, Int64.Type}, {\"Unused counted\", each _, Int64.Type}, {\"No use counted\", each _, Int64.Type}, {\"Off counted\", each _, Int64.Type}, {\"Premium counted\", each _, Int64.Type}, {\"Removed counted\", each _, Int64.Type}})"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Items in month",
+            "expression": "SUM('Monthly items'[Items counted])",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Unused in month",
+            "expression": "SUM('Monthly items'[Unused counted])",
+            "formatString": "#,0"
+          },
+          {
+            "name": "No recorded use in month",
+            "expression": "SUM('Monthly items'[No use counted])",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Switched off in month",
+            "expression": "SUM('Monthly items'[Off counted])",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Premium in month",
+            "expression": "SUM('Monthly items'[Premium counted])",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Removed in month",
+            "expression": "SUM('Monthly items'[Removed counted])",
+            "formatString": "#,0"
+          }
+        ]
+      },
+      {
+        "name": "Created months",
+        "columns": [
+          {
+            "name": "Created month",
+            "dataType": "dateTime",
+            "sourceColumn": "Created month",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Created in",
+            "dataType": "string",
+            "sourceColumn": "Created in",
+            "summarizeBy": "none",
+            "sortByColumn": "Created order"
+          },
+          {
+            "name": "Created order",
+            "dataType": "int64",
+            "sourceColumn": "Created order",
+            "summarizeBy": "none",
+            "isHidden": true
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Created months",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    This = Date.StartOfMonth(Date.From(DateTimeZone.RemoveZone(DateTimeZone.UtcNow()))),",
+                "    Rows = List.Transform({0 .. 11}, each let d = Date.AddMonths(This, _ - 11) in {d, Date.ToText(d, [Format = \"MMM yyyy\", Culture = \"en-GB\"]), Date.Year(d) * 100 + Date.Month(d)})",
+                "in",
+                "    #table(type table [#\"Created month\" = date, #\"Created in\" = text, #\"Created order\" = Int64.Type], Rows)"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "Data load",
+        "columns": [
+          {
+            "name": "Last refresh",
+            "dataType": "dateTime",
+            "sourceColumn": "Last refresh",
+            "summarizeBy": "none",
+            "formatString": "dd MMM yyyy HH:mm"
+          },
+          {
+            "name": "Zone",
+            "dataType": "string",
+            "sourceColumn": "Zone",
+            "summarizeBy": "none",
+            "isHidden": true
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Data load",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "#table(type table [#\"Last refresh\" = datetime, Zone = text], {{DateTimeZone.RemoveZone(DateTimeZone.UtcNow()) + #duration(0, 0, Number.Round(#\"Hours from UTC\" * 60), 0), \"UTC\" & (if #\"Hours from UTC\" < 0 then \"\" else \"+\") & Text.From(#\"Hours from UTC\")}})"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Data loaded",
+            "expression": "FORMAT(MAX('Data load'[Last refresh]), \"dd MMM yyyy HH:mm\") & \" (\" & MAX('Data load'[Zone]) & \")\""
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "name": "Items Person key to People",
+        "fromTable": "Items",
+        "fromColumn": "Person key",
+        "toTable": "People",
+        "toColumn": "Person key"
+      },
+      {
+        "name": "Credits Person key to People",
+        "fromTable": "Credits",
+        "fromColumn": "Person key",
+        "toTable": "People",
+        "toColumn": "Person key"
+      },
+      {
+        "name": "Prompts Person key to People",
+        "fromTable": "Prompts",
+        "fromColumn": "Person key",
+        "toTable": "People",
+        "toColumn": "Person key"
+      },
+      {
+        "name": "Items Item type to Item types",
+        "fromTable": "Items",
+        "fromColumn": "Item type",
+        "toTable": "Item types",
+        "toColumn": "Item type"
+      },
+      {
+        "name": "Monthly items Item type to Item types",
+        "fromTable": "Monthly items",
+        "fromColumn": "Item type",
+        "toTable": "Item types",
+        "toColumn": "Item type"
+      },
+      {
+        "name": "Credits Month to Months",
+        "fromTable": "Credits",
+        "fromColumn": "Month",
+        "toTable": "Months",
+        "toColumn": "Month"
+      },
+      {
+        "name": "Prompts Month to Months",
+        "fromTable": "Prompts",
+        "fromColumn": "Month",
+        "toTable": "Months",
+        "toColumn": "Month"
+      },
+      {
+        "name": "Monthly items Month to Months",
+        "fromTable": "Monthly items",
+        "fromColumn": "Month",
+        "toTable": "Months",
+        "toColumn": "Month"
+      },
+      {
+        "name": "Credit days Person key to People",
+        "fromTable": "Credit days",
+        "fromColumn": "Person key",
+        "toTable": "People",
+        "toColumn": "Person key"
+      },
+      {
+        "name": "Credit days Month to Months",
+        "fromTable": "Credit days",
+        "fromColumn": "Month",
+        "toTable": "Months",
+        "toColumn": "Month"
+      },
+      {
+        "name": "Credit services Month to Months",
+        "fromTable": "Credit services",
+        "fromColumn": "Month",
+        "toTable": "Months",
+        "toColumn": "Month"
+      },
+      {
+        "name": "Tenant days Month to Months",
+        "fromTable": "Tenant days",
+        "fromColumn": "Month",
+        "toTable": "Months",
+        "toColumn": "Month"
+      },
+      {
+        "name": "Agents Person key to People",
+        "fromTable": "Agents",
+        "fromColumn": "Person key",
+        "toTable": "People",
+        "toColumn": "Person key"
+      },
+      {
+        "name": "Items Created month to Created months",
+        "fromTable": "Items",
+        "fromColumn": "Created month",
+        "toTable": "Created months",
+        "toColumn": "Created month"
+      }
+    ],
+    "expressions": [
+      {
+        "name": "Dataverse URL",
+        "kind": "m",
+        "expression": [
+          "\"yourorg.crm.dynamics.com\" meta [IsParameterQuery=true, Type=\"Text\", IsParameterQueryRequired=true]"
+        ]
+      },
+      {
+        "name": "Unused days",
+        "kind": "m",
+        "expression": [
+          "90 meta [IsParameterQuery=true, Type=\"Number\", IsParameterQueryRequired=true]"
+        ]
+      },
+      {
+        "name": "Hours from UTC",
+        "kind": "m",
+        "expression": [
+          "0 meta [IsParameterQuery=true, Type=\"Number\", IsParameterQueryRequired=true]"
+        ]
+      },
+      {
+        "name": "Dataverse table",
+        "kind": "m",
+        "expression": [
+          "(name as text, columns as list) as table =>",
+          "let",
+          "    Source = CommonDataService.Database(#\"Dataverse URL\", [CreateNavigationProperties = false]),",
+          "    Rows = Source{[Schema = \"dbo\", Item = name]}[Data]",
+          "in",
+          "    Table.SelectColumns(Rows, columns)"
+        ]
+      },
+      {
+        "name": "Person of item",
+        "kind": "m",
+        "expression": [
+          "let",
+          "    Users = Table.Buffer(Table.Distinct(Table.TransformColumns(#\"Dataverse table\"(\"ppinv_directoryuser\", {\"ppinv_email\", \"ppinv_active\"}), {{\"ppinv_email\", each Text.Lower(Text.Trim(_)), type text}}), {\"ppinv_email\"})),",
+          "    People = #\"Dataverse table\"(\"ppinv_principal\", {\"ppinv_principalid\", \"ppinv_principaltype\", \"ppinv_upn\"}),",
+          "    Id = Table.AddColumn(People, \"Person ID\", each Text.Lower(Text.Trim(Text.From([ppinv_principalid] ?? \"\"))), type text),",
+          "    Mail = Table.AddColumn(Id, \"Mail\", each Text.Lower(Text.Trim(Text.From([ppinv_upn] ?? \"\"))), type text),",
+          "    Joined = Table.NestedJoin(Mail, {\"Mail\"}, Users, {\"ppinv_email\"}, \"u\", JoinKind.LeftOuter),",
+          "    Found = Table.ExpandTableColumn(Joined, \"u\", {\"ppinv_email\", \"ppinv_active\"}, {\"Found\", \"Owner status\"}),",
+          "    Key = Table.AddColumn(Found, \"Person key\", each if [Found] <> null then [Found] else if List.Contains({\"User\", \"Removed\"}, [ppinv_principaltype]) then \"Not in user list\" else \"No person\", type text)",
+          "in",
+          "    Table.Buffer(Table.SelectColumns(Key, {\"Person ID\", \"Person key\", \"Owner status\"}))"
+        ]
+      },
+      {
+        "name": "Person of email",
+        "kind": "m",
+        "expression": [
+          "(rows as table, column as text) as table =>",
+          "let",
+          "    Users = Table.Buffer(Table.Distinct(Table.TransformColumns(#\"Dataverse table\"(\"ppinv_directoryuser\", {\"ppinv_email\"}), {{\"ppinv_email\", each Text.Lower(Text.Trim(_)), type text}}))),",
+          "    Mail = Table.AddColumn(rows, \"Mail\", each Text.Lower(Text.Trim(Record.Field(_, column) ?? \"\")), type text),",
+          "    Joined = Table.NestedJoin(Mail, {\"Mail\"}, Users, {\"ppinv_email\"}, \"u\", JoinKind.LeftOuter),",
+          "    Found = Table.ExpandTableColumn(Joined, \"u\", {\"ppinv_email\"}, {\"Found\"}),",
+          "    Key = Table.AddColumn(Found, \"Person key\", each [Found] ?? \"Not in user list\", type text)",
+          "in",
+          "    Table.RemoveColumns(Key, {\"Mail\", \"Found\"})"
+        ]
+      },
+      {
+        "name": "Items of type",
+        "kind": "m",
+        "expression": [
+          "(name as text, itemType as text, more as list) as table =>",
+          "let",
+          "    Base = {\"ppinv_\" & name & \"id\", \"ppinv_\" & name & \"person\", \"ppinv_name\", \"ppinv_environmentname\", \"ppinv_ownername\", \"ppinv_createdbyname\", \"ppinv_createdat\", \"ppinv_lastused\", \"ppinv_isdeleted\"},",
+          "    Rows = Table.SelectRows(#\"Dataverse table\"(\"ppinv_\" & name, Base & more), each [ppinv_isdeleted] <> true),",
+          "    Same = Table.RenameColumns(Rows, {{\"ppinv_\" & name & \"id\", \"Item ID\"}, {\"ppinv_\" & name & \"person\", \"Person ID\"}}),",
+          "    All = Table.SelectColumns(Same, {\"Item ID\", \"Person ID\", \"ppinv_name\", \"ppinv_environmentname\", \"ppinv_ownername\", \"ppinv_createdbyname\", \"ppinv_createdat\", \"ppinv_lastused\", \"ppinv_status\", \"ppinv_usespremium\"}, MissingField.UseNull)",
+          "in",
+          "    Table.AddColumn(All, \"Item type\", each itemType, type text)"
+        ]
+      }
+    ],
+    "annotations": [
+      {
+        "name": "__PBI_TimeIntelligenceEnabled",
+        "value": "0"
+      }
+    ]
+  }
+}

@@ -49,7 +49,7 @@ Power Automate → **Connections** → **⋮** on the Office 365 Outlook connect
 
 ## 5. Installing a new version
 
-See [Upgrading](../README.md#upgrading). Order when you use the add-on: main solution, then the Graph connector, then the credits flow. Afterwards check that every PPINV flow is **On**.
+See [Upgrading](../README.md#upgrading). Order when you use the add-on: main solution, then the Graph connector, then the add-on's flows, and last the user list import if you use it. Afterwards check that every PPINV flow is **On**.
 
 ## Yearly routine
 

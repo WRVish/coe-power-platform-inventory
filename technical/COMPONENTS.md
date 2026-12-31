@@ -26,6 +26,9 @@ What is in the solution **PP Inventory Dashboard** (publisher **PPInventory**, p
 | Copilot credits (monthly) | `ppinv_creditmonthly` | Sync Copilot Credits | Copilot Studio credits per month |
 | Microsoft 365 Copilot credit | `ppinv_m365credit` | The optional add-on | Cowork and other services, per service and per person. Empty without the add-on. |
 | Other Copilot credits (monthly) | `ppinv_m365creditmonth` | Microsoft 365 Copilot Credits (add-on) | Monthly totals per service and per person, worked out from the daily rows |
+| Copilot prompts (daily) | `ppinv_copilotday` | Microsoft 365 Copilot Prompts (add-on) | Whole tenant: prompts and active people per day |
+| Copilot prompts by user (monthly) | `ppinv_copilotuser` | Microsoft 365 Copilot Prompts (add-on) | One row per person per month |
+| Directory user | `ppinv_directoryuser` | Import User Directory (optional) | People from your own CSV file. Key: email. |
 | Inventory daily summary | `ppinv_dailysummary` | The environment and type flows | Count, new and not found, per day and type |
 | Monthly snapshot | `ppinv_monthlysnapshot` | Monthly Snapshot | Figures per month, environment and type |
 | Inventory setting | `ppinv_setting` | Created by Sync Environments, changed on the **Settings** page | One row with all settings |
@@ -51,8 +54,9 @@ Setup and access rules: [ROLE-BASED-ACCESS.md](../docs/ROLE-BASED-ACCESS.md).
 | Power Platform for Admins V2 | Standard | `ppinv_inventoryadminsv2` | Service account (Global Reader) | All flows that read Microsoft's inventory, credits and policies |
 | Office 365 Users | Standard | `ppinv_inventoryusers` | Service account | Sync Environments, the add-on |
 | Microsoft Dataverse | Standard | `ppinv_inventorydataverse` | App registration for the sync (**has a secret**) | Every flow |
-| Office 365 Outlook | Standard | `ppinv_inventoryalerts` | The sender's mailbox | Sync Alerts |
-| **PPINV Graph Token** | **Custom**, add-on only | `ppinv_inventorygraphtoken` | App registration for Microsoft Graph (**has a secret**) | Microsoft 365 Copilot Credits |
+| Office 365 Outlook | Standard | `ppinv_inventoryalerts` | The sender's mailbox | Sync Alerts, Import User Directory |
+| **PPINV Graph Token** | **Custom**, add-on only | `ppinv_inventorygraphtoken` | App registration for Microsoft Graph (**has a secret**) | Microsoft 365 Copilot Credits and Prompts |
+| OneDrive for Business | Standard, user list only | `ppinv_userdirectoryonedrive` | The account that owns the OneDrive folder | Import User Directory |
 
 **PPINV Graph Token** is the only custom connector. It has one action, **Get token**, which asks `login.microsoftonline.com` for a Microsoft Graph application token. The client ID and secret are in the connection.
 
@@ -72,19 +76,20 @@ Settings are changed in the app (**Admin** → **Settings**); every setting with
 | Part | What it is |
 |---|---|
 | App **PP Inventory** and its site map | The app and its menu |
-| **UX Agent Project** (6) and **UX Agent Project File** (24) | The six custom pages. Don't edit them here; see [SCREENS.md](SCREENS.md#the-six-custom-pages). |
+| **UX Agent Project** (7) and **UX Agent Project File** (28) | The seven custom pages. Don't edit them here; see [SCREENS.md](SCREENS.md#the-seven-custom-pages). |
 | Web resources `ppinv_/icons/…` | Menu icons (SVG) |
 | Web resource `ppinv_/connectorusage.html` | The **Where it is used** list on a connector's page |
 | Web resource `ppinv_/propertiesviewer.html` | The readable view of an item's source properties |
 
-## The optional add-on
+## The optional solutions
 
-Two more solutions, installed only if you want Microsoft 365 Copilot credits: [M365-COPILOT-ADDON.md](../docs/M365-COPILOT-ADDON.md).
+Installed only if you want them: [M365-COPILOT-ADDON.md](../docs/M365-COPILOT-ADDON.md) and [USER-LIST.md](../docs/USER-LIST.md). The [Power BI report](../docs/POWER-BI.md) isn't in a solution.
 
 | Solution | Contains |
 |---|---|
 | PP Inventory - Graph connector (optional) | The custom connector |
-| PP Inventory - Microsoft 365 Copilot credits (optional) | The flow, its connection reference and the tenant ID variable |
+| PP Inventory - Microsoft 365 Copilot credits (optional) | The two flows, their connection reference and the tenant ID variable |
+| PP Inventory User Directory | The import flow and its OneDrive connection reference. The table is in the main solution. |
 
 ---
 

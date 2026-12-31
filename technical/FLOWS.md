@@ -11,8 +11,10 @@ To open one: Power Automate → the environment → **Solutions** → **PP Inven
 | 20:00 (again 21:00, 02:00 if needed) | **Sync Copilot Credits** | Microsoft's Copilot Studio credit reports | Credit staging, daily and monthly | Environments and agents, to link the credits |
 | 20:30 | **Sync Connector Policies** | Policies, assignments, environment groups, the item tables | Policies, policy by environment, policy changes, groups, connector usage counts | The 7 type flows |
 | 20:30 | **Microsoft 365 Copilot Credits** (add-on) | Microsoft Graph | Microsoft 365 credits, daily and monthly | Its own app registration and secret |
+| 21:15 | **Microsoft 365 Copilot Prompts** (add-on) | Microsoft Graph usage reports | Copilot prompts, daily and by user | Its own app registration and secret |
 | 21:30 | **Monthly Snapshot** | The environment and item tables | Monthly snapshot; deletes old history | All of the above |
 | 22:00 | **Sync Alerts** | Sync history and settings | Nothing. Sends email. | All of the above |
+| By hand | **Import User Directory** (optional) | A CSV file in OneDrive | Directory user | – |
 
 If you move one start time, keep this order and leave room between the steps.
 
@@ -23,7 +25,7 @@ If you move one start time, keep this order and leave room between the steps.
 3. **Try:** the work.
 4. **Close_run_ok** or **Close_run_failed:** writes the status and counts. The names of the failed steps are recorded, not the data.
 
-Sync Alerts has no row in Sync history.
+Sync Alerts and Import User Directory have no row in Sync history. The import writes its own log file to OneDrive.
 
 ## Inside a type flow
 
@@ -51,6 +53,8 @@ The seven type flows have the same steps. The end of each step name is the type;
 | Sync Connector Policies | `Count_usage` (connector counts), then policies, `For_each_env`, and environment groups |
 | Monthly Snapshot | `For_each_type` (this month's rows), `For_each_to_close` (months that are over), `Clean_rules` and `For_each_rule` (deletes old history) |
 | Microsoft 365 Copilot Credits | `Token`, `Probe_users` (is the per-person permission there?), `For_each_day`, `Month_totals` (adds up this month and last month from the saved days; a failure there makes the run Partial and leaves the days as they are) |
+| Microsoft 365 Copilot Prompts | Reads the tenant's days and the last 7 days per person. A day that is read again replaces that day, and the month is added up again from its days. |
+| Import User Directory | `Read_file` (finds the columns by name), `Make_table`, `Read_saved`, `Save_people` (adds and updates, 20 at a time), then the log and the email. File, folders and the required columns are in the first step, `Settings`. |
 | Sync Alerts | `For_each_sync` (looks for problems), `Send_alert`, `Send_secret_alert`, `Send_backup_alert` (when settings can't be read) |
 
 ## Statuses in Sync history
